@@ -1,14 +1,15 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
-import type { GlobeFrame } from "@/domain/geography/globe";
+import type { GlobeFrame, ScreenPoint } from "@/domain/geography/globe";
 import {
   boundsOf,
+  facingTest,
   groupMarkers,
-  isFacingCamera,
   isSameCity,
   isTierVisible,
+  isUnderSelectedLabel,
   selectionHeight,
   showsLabel,
   type GlobeMarker,
@@ -44,11 +45,12 @@ const typeLabel = (entityType: string) => entityTypeLabel(entityType as Entity["
  */
 function viewOf(placed: PlacedMarker[], selected: PlacedMarker | null, cameraHeight: number): View {
   const groups = [...(selected ? [{ x: selected.x, y: selected.y, members: [selected.marker] }] : []), ...groupMarkers(placed)];
-  const labelled = new Set(
-    groups
-      .filter((g) => g.members.length === 1 && (g.members[0] === selected?.marker || showsLabel(g.members[0].tier, cameraHeight)))
-      .map(anchorKey),
-  );
+  const hasLabel = (group: MarkerGroup) => {
+    if (selected && group.members[0] === selected.marker) return true;
+    if (selected && isUnderSelectedLabel(selected, group)) return false;
+    return group.members.length > 1 || showsLabel(group.members[0].tier, cameraHeight);
+  };
+  const labelled = new Set(groups.filter(hasLabel).map(anchorKey));
   // Só renderiza de novo quando a composição muda; a posição vai direto para o DOM a cada quadro.
   const signature = groups
     .map((g) => `${g.members.map((m) => m.slug).join("+")}${labelled.has(anchorKey(g)) ? "*" : ""}`)
@@ -104,13 +106,15 @@ function SingleMarker({ marker, labelled, selected }: { marker: GlobeMarker; lab
   );
 }
 
-function GroupMarker({ group }: { group: MarkerGroup }) {
+function GroupMarker({ group, labelled }: { group: MarkerGroup; labelled: boolean }) {
   return (
     <>
       <span className="flex size-11 flex-none items-center justify-center rounded-full border-[1.5px] border-gold bg-deep-blue/85 text-[15px] font-semibold text-gold">
         {group.members.length}
       </span>
-      <span className="rounded-[3px] bg-space-black/70 px-2.5 py-1 text-[13px] whitespace-nowrap">{shortNames(group)}</span>
+      {labelled && (
+        <span className="rounded-[3px] bg-space-black/70 px-2.5 py-1 text-[13px] whitespace-nowrap">{shortNames(group)}</span>
+      )}
     </>
   );
 }
@@ -172,19 +176,31 @@ export function MarkerLayer({ markers }: { markers: GlobeMarker[] }) {
   const globe = useGlobe();
   const [view, setView] = useState<View>(EMPTY_VIEW);
   const [selected, setSelected] = useState<GlobeMarker | null>(null);
+  const [hasExplored, setHasExplored] = useState(false);
   const [openList, setOpenList] = useState<{ key: string; placement: ListPlacement } | null>(null);
   const elements = useRef(new Map<string, HTMLElement>());
   const groupButtons = useRef(new Map<string, HTMLButtonElement>());
   const cameraHeight = useRef(Number.POSITIVE_INFINITY);
+  // Último estado escrito em cada elemento (posição e visibilidade), para não repetir escritas no DOM.
+  const lastWritten = useRef(new Map<string, { x: number; y: number; visible: boolean }>());
+
+  // Teste de lado visível preparado uma vez por marcador: a cada quadro sobra um produto escalar.
+  const facing = useMemo(() => new Map(markers.map((m) => [m.slug, facingTest(m.longitude, m.latitude)])), [markers]);
 
   useEffect(() => {
     if (!globe) return;
     let lastGroupedAt = Number.NEGATIVE_INFINITY;
     let signature = "";
     let anchors: MarkerGroup[] = [];
+    const written = lastWritten.current;
+
+    const positionOf = (marker: GlobeMarker, frame: GlobeFrame): ScreenPoint | null =>
+      facing.get(marker.slug)?.(frame.camera) ? frame.project(marker.longitude, marker.latitude) : null;
 
     const onFrame = (frame: GlobeFrame) => {
       cameraHeight.current = frame.cameraHeight;
+      // Projeções já feitas neste quadro pelo agrupamento, reaproveitadas no posicionamento.
+      const projected = new Map<string, ScreenPoint | null>();
       const now = performance.now();
       if (now - lastGroupedAt >= REGROUP_INTERVAL_MS) {
         lastGroupedAt = now;
@@ -193,8 +209,8 @@ export function MarkerLayer({ markers }: { markers: GlobeMarker[] }) {
         for (const marker of markers) {
           const isSelected = marker.slug === selected?.slug;
           if (!isSelected && !isTierVisible(marker.tier, frame.cameraHeight)) continue;
-          if (!isFacingCamera(marker.longitude, marker.latitude, frame.camera)) continue;
-          const point = frame.project(marker.longitude, marker.latitude);
+          const point = positionOf(marker, frame);
+          projected.set(marker.slug, point);
           if (!point) continue;
           if (isSelected) placedSelected = { marker, ...point };
           else placed.push({ marker, ...point });
@@ -206,24 +222,34 @@ export function MarkerLayer({ markers }: { markers: GlobeMarker[] }) {
           setView(next);
         }
       }
-      // Entre um agrupamento e outro, cada grupo acompanha a posição atual do seu marcador âncora.
+      // Entre um agrupamento e outro, cada grupo acompanha a posição atual do seu marcador âncora. O DOM só é
+      // tocado quando a visibilidade muda ou o ponto anda mais de meio pixel.
       for (const group of anchors) {
         const anchor = group.members[0];
         const element = elements.current.get(anchor.slug);
         if (!element) continue;
-        const point = isFacingCamera(anchor.longitude, anchor.latitude, frame.camera)
-          ? frame.project(anchor.longitude, anchor.latitude)
-          : null;
+        const cached = projected.get(anchor.slug);
+        const point = cached === undefined ? positionOf(anchor, frame) : cached;
+        const last = written.get(anchor.slug);
         if (!point) {
-          element.style.visibility = "hidden";
+          if (last?.visible !== false) {
+            element.style.visibility = "hidden";
+            written.set(anchor.slug, { x: last?.x ?? Number.NaN, y: last?.y ?? Number.NaN, visible: false });
+          }
           continue;
         }
-        element.style.visibility = "visible";
-        element.style.transform = `translate3d(${point.x - HIT_SIZE / 2}px, ${point.y - HIT_SIZE / 2}px, 0)`;
+        const moved = !last || Math.abs(last.x - point.x) > 0.5 || Math.abs(last.y - point.y) > 0.5;
+        if (last?.visible !== true) element.style.visibility = "visible";
+        if (moved) {
+          element.style.transform = `translate3d(${point.x - HIT_SIZE / 2}px, ${point.y - HIT_SIZE / 2}px, 0)`;
+        }
+        if (moved || last?.visible !== true) {
+          written.set(anchor.slug, moved ? { ...point, visible: true } : { x: last.x, y: last.y, visible: true });
+        }
       }
     };
     return globe.onFrame(onFrame);
-  }, [globe, markers, selected]);
+  }, [globe, markers, selected, facing]);
 
   // Com uma entidade selecionada, o globo para de girar: ela não pode sair da tela sozinha.
   useEffect(() => {
@@ -261,6 +287,7 @@ export function MarkerLayer({ markers }: { markers: GlobeMarker[] }) {
   const select = (marker: GlobeMarker) => {
     setOpenList(null);
     setSelected(marker);
+    setHasExplored(true);
     globe.flyTo({ longitude: marker.longitude, latitude: marker.latitude, height: selectionHeight(cameraHeight.current) });
   };
 
@@ -298,6 +325,8 @@ export function MarkerLayer({ markers }: { markers: GlobeMarker[] }) {
           <div
             key={key}
             ref={(element) => {
+              // Elemento novo começa escondido (style abaixo): esquece o que foi escrito no anterior.
+              lastWritten.current.delete(key);
               if (element) elements.current.set(key, element);
               else elements.current.delete(key);
             }}
@@ -322,7 +351,7 @@ export function MarkerLayer({ markers }: { markers: GlobeMarker[] }) {
               }`}
             >
               {isGroup ? (
-                <GroupMarker group={group} />
+                <GroupMarker group={group} labelled={view.labelled.has(key)} />
               ) : (
                 <SingleMarker marker={single} labelled={view.labelled.has(key)} selected={isSelected} />
               )}
@@ -338,6 +367,11 @@ export function MarkerLayer({ markers }: { markers: GlobeMarker[] }) {
           </div>
         );
       })}
+      {!hasExplored && view.groups.length > 0 && (
+        <p className="absolute bottom-8 left-1/2 w-max max-w-[calc(100%-2rem)] -translate-x-1/2 rounded-full border border-cold-white/12 bg-deep-blue/85 px-4.5 py-2.5 text-center text-[13px] text-cold-white/85">
+          Toque num marcador para explorar · números agrupam entidades no mesmo lugar
+        </p>
+      )}
     </div>
   );
 }

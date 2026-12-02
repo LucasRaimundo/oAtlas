@@ -7,6 +7,7 @@ import {
   isFacingCamera,
   isSameCity,
   isTierVisible,
+  isUnderSelectedLabel,
   selectionHeight,
   showsLabel,
   surfacePoint,
@@ -114,5 +115,20 @@ describe("selectionHeight", () => {
   it("comes down to the region but never pulls a closer camera away", () => {
     expect(selectionHeight(11_000_000)).toBe(1_500_000);
     expect(selectionHeight(60_000)).toBe(60_000);
+  });
+});
+
+describe("isUnderSelectedLabel", () => {
+  const selected = { x: 700, y: 450 };
+
+  it.each([
+    [{ x: 730, y: 452 }, true],
+    [{ x: 900, y: 470 }, true],
+    [{ x: 960, y: 450 }, false],
+    [{ x: 560, y: 455 }, true],
+    [{ x: 400, y: 450 }, false],
+    [{ x: 730, y: 500 }, false],
+  ])("a neighbour at %j collides with the selected label: %s", (other, expected) => {
+    expect(isUnderSelectedLabel(selected, other)).toBe(expected);
   });
 });

@@ -67,16 +67,33 @@ export function surfacePoint(longitude: number, latitude: number): Vec3 {
  * normal da superfície. O Cesium não exporta o oclusor elipsoidal, por isso esta conta.
  */
 export function isFacingCamera(longitude: number, latitude: number, camera: Vec3): boolean {
+  return facingTest(longitude, latitude)(camera);
+}
+
+/** O mesmo teste preparado para um ponto fixo: ponto e normal calculados uma vez, um produto escalar por chamada. */
+export function facingTest(longitude: number, latitude: number): (camera: Vec3) => boolean {
   const point = surfacePoint(longitude, latitude);
   const lon = toRadians(longitude);
   const lat = toRadians(latitude);
-  const normal = { x: Math.cos(lat) * Math.cos(lon), y: Math.cos(lat) * Math.sin(lon), z: Math.sin(lat) };
-  return (
-    normal.x * (camera.x - point.x) + normal.y * (camera.y - point.y) + normal.z * (camera.z - point.z) > 0
-  );
+  const nx = Math.cos(lat) * Math.cos(lon);
+  const ny = Math.cos(lat) * Math.sin(lon);
+  const nz = Math.sin(lat);
+  return (camera) => nx * (camera.x - point.x) + ny * (camera.y - point.y) + nz * (camera.z - point.z) > 0;
 }
 
 export type PlacedMarker = { marker: GlobeMarker; x: number; y: number };
+
+// Faixa em volta do marcador selecionado onde as etiquetas colidem: a dele vai até ~240 px à direita, e a de um
+// vizinho à esquerda (até ~240 px) passa por cima do ponto selecionado. Um vizinho nessa faixa perde a etiqueta.
+const SELECTED_LABEL_BOX = { left: -240, right: 240, halfHeight: 32 };
+
+/** A etiqueta de `other` colidiria com o marcador selecionado ou com a etiqueta dele. */
+export function isUnderSelectedLabel(selected: { x: number; y: number }, other: { x: number; y: number }): boolean {
+  const dx = other.x - selected.x;
+  return (
+    dx >= SELECTED_LABEL_BOX.left && dx <= SELECTED_LABEL_BOX.right && Math.abs(other.y - selected.y) <= SELECTED_LABEL_BOX.halfHeight
+  );
+}
 export type MarkerGroup = { x: number; y: number; members: GlobeMarker[] };
 
 /**
