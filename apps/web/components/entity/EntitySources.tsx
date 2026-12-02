@@ -4,7 +4,7 @@ import { sourceDetails, type Source } from "@/lib/entity/format";
 export function EntitySources({ sources }: { sources: Source[] }) {
   if (sources.length === 0) return null;
   return (
-    <section aria-labelledby="fontes-title" className="mt-16 border-t border-cold-white/10 pt-10">
+    <section id="fontes" aria-labelledby="fontes-title" className="mt-16 scroll-mt-24 border-t border-cold-white/10 pt-10">
       <h2 id="fontes-title" className="font-serif text-3xl font-semibold">
         Fontes
       </h2>

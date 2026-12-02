@@ -79,7 +79,7 @@ describe("SectionContent", () => {
   it("shows the quote caption when present and omits it when null", () => {
     const quote = (caption: string | null): ContentBlock => ({ type: "quote", text: [run("Arma virumque cano")], caption });
 
-    expect(render(quote("Eneida, I, 1"))).toMatch(/<figcaption[^>]*>— Eneida, I, 1<\/figcaption>/);
+    expect(render(quote("Eneida, I, 1"))).toMatch(/<figcaption[^>]*>Eneida, I, 1<\/figcaption>/);
     expect(render(quote(null))).not.toContain("figcaption");
   });
 });

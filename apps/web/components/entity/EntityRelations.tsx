@@ -5,7 +5,7 @@ import { entityTypeLabel, formatPeriod, groupRelations, type Relation } from "@/
 export function EntityRelations({ relations }: { relations: Relation[] }) {
   if (relations.length === 0) return null;
   return (
-    <section aria-labelledby="relacoes-title" className="mt-16 border-t border-cold-white/10 pt-10">
+    <section id="conexoes" aria-labelledby="relacoes-title" className="mt-16 scroll-mt-24 border-t border-cold-white/10 pt-10">
       <h2 id="relacoes-title" className="font-serif text-3xl font-semibold">
         Relações
       </h2>

@@ -4,6 +4,8 @@ import { describe, expect, it } from "vitest";
 import type { Entity, Section } from "@/lib/api/entities";
 import type { Relation, Source } from "@/lib/entity/format";
 
+import { EntityBody } from "../EntityBody";
+import { EntityFacts } from "../EntityFacts";
 import { EntityHeader } from "../EntityHeader";
 import { EntityIntroduction } from "../EntityIntroduction";
 import { EntityRelations } from "../EntityRelations";
@@ -141,5 +143,78 @@ describe("EntitySources", () => {
     const html = renderToStaticMarkup(<EntitySources sources={[source({})]} />);
 
     expect(html).toContain("Suetônio. <cite>Vida de Virgílio</cite>. § 3");
+  });
+});
+
+describe("opening without cover", () => {
+  it("puts the region map where the cover would be", () => {
+    const html = renderToStaticMarkup(
+      <EntityHeader entity={{ ...entity, location: { type: "Point", coordinates: [10.79, 45.16] } }} />,
+    );
+
+    expect(html).toContain('role="img" aria-label="Mapa da região de Virgílio"');
+    expect(html).toContain("45,16° N · 10,79° L");
+  });
+});
+
+describe("EntityFacts", () => {
+  const alias = (name: string, language_code: string) => ({
+    alias: name,
+    language_code,
+    alias_type: null,
+    start_year: null,
+    end_year: null,
+  });
+  const related = (slug: string): Relation => ({ ...relation, entity: { ...relation.entity, slug, name: slug } });
+
+  it("shows place, other names, the first connections and a summary of the sources", () => {
+    const html = renderToStaticMarkup(
+      <EntityFacts
+        entity={{
+          ...entity,
+          location: { type: "Point", coordinates: [10.79, 45.16] },
+          aliases: [alias("Publius Vergilius Maro", "la"), alias("Virgil", "en"), alias("Vergil", "de")],
+          relations: ["eneida", "georgicas", "bucolicas", "mantua"].map(related),
+          sources: [source({})],
+        }}
+        showMap
+      />,
+    );
+
+    expect(html).toContain('role="img"');
+    expect(html).toContain(">Virgil · Vergil</p>");
+    expect(html).not.toContain("Publius Vergilius Maro");
+    expect(html).toContain("Conexões · 4");
+    expect(html.match(/href="\/entidade\//g)).toHaveLength(3);
+    expect(html).toContain('href="#conexoes"');
+    expect(html).toContain("Ver todas ↓");
+    expect(html).toContain("<cite>Vida de Virgílio</cite>");
+  });
+
+  it("leaves out empty blocks and the map already shown in the opening", () => {
+    const withoutMap = renderToStaticMarkup(
+      <EntityFacts entity={{ ...entity, location: { type: "Point", coordinates: [10.79, 45.16] } }} showMap={false} />,
+    );
+    const bare = renderToStaticMarkup(<EntityFacts entity={entity} showMap />);
+
+    expect(withoutMap).not.toContain('role="img"');
+    expect(withoutMap).toContain("Onde");
+    expect(bare).toBe('<div class="flex flex-col gap-5"></div>');
+  });
+});
+
+describe("EntityBody", () => {
+  const navCount = (html: string) => html.match(/aria-label="Seções"/g)?.length ?? 0;
+
+  it("offers the numbered section menu, in both layouts, from two sections on", () => {
+    const html = renderToStaticMarkup(<EntityBody entity={{ ...entity, sections: [section("b", 2), section("a", 1)] }} />);
+
+    expect(navCount(html)).toBe(2);
+    expect(html.indexOf('href="#a"')).toBeLessThan(html.indexOf('href="#b"'));
+    expect(html).toContain('id="leitura"');
+  });
+
+  it("has no section menu with a single section", () => {
+    expect(navCount(renderToStaticMarkup(<EntityBody entity={{ ...entity, sections: [section("a", 1)] }} />))).toBe(0);
   });
 });

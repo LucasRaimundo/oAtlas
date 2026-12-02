@@ -6,11 +6,14 @@ type Quote = Extract<ContentBlock, { type: "quote" }>;
 
 export function QuoteBlock({ block }: { block: Quote }) {
   return (
-    <figure className="my-6 border-l-2 border-gold/60 pl-5">
-      <blockquote className="italic leading-relaxed">
+    // Citação em destaque: pausa visual no texto, grande e centralizada.
+    <figure className="my-16 text-center sm:my-20">
+      <blockquote className="font-serif text-3xl leading-tight font-medium text-balance italic sm:text-[2.5rem]">
         <TextRuns runs={block.text} />
       </blockquote>
-      {block.caption && <figcaption className="mt-2 text-sm text-cold-white/70">— {block.caption}</figcaption>}
+      {block.caption && (
+        <figcaption className="mt-5 text-xs tracking-[0.2em] text-gold uppercase sm:text-sm">{block.caption}</figcaption>
+      )}
     </figure>
   );
 }

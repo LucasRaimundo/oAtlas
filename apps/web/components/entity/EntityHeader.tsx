@@ -1,13 +1,17 @@
 import type { Entity } from "@/lib/api/entities";
 import { entityDates, entityTypeLabel } from "@/lib/entity/format";
-import { primaryAlias, readingMinutes } from "@/lib/entity/reading";
+import { formatCoordinates, primaryAlias, readingMinutes } from "@/lib/entity/reading";
 
 import { EntityCover } from "./EntityCover";
+import { Minimap } from "./Minimap";
 
 /** Âncora do início da leitura: a introdução ou, sem ela, a primeira seção. */
 export const READING_START_ID = "leitura";
 
-/** Abertura dividida: identidade e chamada à esquerda, capa emoldurada à direita. Sem capa, uma coluna só. */
+/**
+ * Abertura dividida: identidade e chamada à esquerda, capa emoldurada à direita. Sem capa, o mapa da região ocupa
+ * o lugar; sem capa e sem localização, uma coluna só.
+ */
 export function EntityHeader({ entity }: { entity: Entity }) {
   const dates = entityDates(entity);
   const originalName = primaryAlias(entity.aliases);
@@ -44,10 +48,26 @@ export function EntityHeader({ entity }: { entity: Entity }) {
           Começar a leitura · {readingMinutes(entity)} min
         </a>
       </div>
-      {entity.cover && (
+      {entity.cover ? (
         <div className="min-w-0 lg:flex-1">
           <EntityCover cover={entity.cover} />
         </div>
+      ) : (
+        entity.location && (
+          <figure className="m-0 min-w-0 lg:flex-1">
+            <Minimap
+              coordinates={entity.location.coordinates}
+              label={`Mapa da região de ${entity.name}`}
+              height={416}
+              maxWidth={640}
+              scale={2}
+              className="rounded border border-cold-white/10"
+            />
+            <figcaption className="mt-3 text-sm text-cold-white/70">
+              {formatCoordinates(entity.location.coordinates)}
+            </figcaption>
+          </figure>
+        )
       )}
     </header>
   );

@@ -2,12 +2,9 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
-import { EntityHeader, READING_START_ID } from "@/components/entity/EntityHeader";
-import { EntityIntroduction } from "@/components/entity/EntityIntroduction";
-import { EntityRelations } from "@/components/entity/EntityRelations";
-import { EntitySections } from "@/components/entity/EntitySections";
+import { EntityBody } from "@/components/entity/EntityBody";
+import { EntityHeader } from "@/components/entity/EntityHeader";
 import { EntitySkeleton } from "@/components/entity/EntitySkeleton";
-import { EntitySources } from "@/components/entity/EntitySources";
 import { getEntityCached } from "@/lib/api/cached-entities";
 import { largestRendition, type Cover } from "@/lib/entity/cover";
 
@@ -50,14 +47,7 @@ async function EntityArticle({ params }: Pick<PageProps<"/entidade/[slug]">, "pa
   return (
     <article>
       <EntityHeader entity={entity} />
-      <div className="border-t border-cold-white/10">
-        <div id={READING_START_ID} className="mx-auto max-w-[680px] scroll-mt-24 px-4 py-14 sm:px-0">
-          <EntityIntroduction description={entity.description} />
-          <EntitySections sections={entity.sections} />
-          <EntityRelations relations={entity.relations} />
-          <EntitySources sources={entity.sources} />
-        </div>
-      </div>
+      <EntityBody entity={entity} />
     </article>
   );
 }
