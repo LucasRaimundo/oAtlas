@@ -136,3 +136,23 @@ export function boundsOf(members: GlobeMarker[]) {
     north: Math.max(...latitudes),
   };
 }
+
+/**
+ * Onde a câmera deve mirar para o ponto escolhido ficar no centro da área livre da tela, e não sob a prévia.
+ * `coveredRight` e `coveredBottom` são os px cobertos pelo painel (desktop) ou pela folha (celular). O Cesium aplica
+ * o campo de visão (`fieldOfView`, radianos) à maior dimensão da tela.
+ */
+export function aimBeside(
+  target: { longitude: number; latitude: number },
+  view: { height: number; width: number; screenHeight: number; fieldOfView: number },
+  covered: { right: number; bottom: number },
+): { longitude: number; latitude: number } {
+  const metersPerPixel = (2 * view.height * Math.tan(view.fieldOfView / 2)) / Math.max(view.width, view.screenHeight);
+  const metersPerDegreeLatitude = 111_320;
+  const metersPerDegreeLongitude = metersPerDegreeLatitude * Math.max(Math.cos(toRadians(target.latitude)), 0.01);
+  // Painel à direita: a câmera mira à direita do ponto (leste). Folha embaixo: mira abaixo do ponto (sul).
+  return {
+    longitude: target.longitude + ((covered.right / 2) * metersPerPixel) / metersPerDegreeLongitude,
+    latitude: target.latitude - ((covered.bottom / 2) * metersPerPixel) / metersPerDegreeLatitude,
+  };
+}

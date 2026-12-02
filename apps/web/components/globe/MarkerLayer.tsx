@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 
 import type { GlobeFrame, ScreenPoint } from "@/domain/geography/globe";
 import {
+  aimBeside,
   boundsOf,
   facingTest,
   groupMarkers,
@@ -20,12 +21,25 @@ import type { Entity } from "@/lib/api/entities";
 import { entityTypeLabel } from "@/lib/entity/format";
 
 import { useGlobe } from "./GlobeContext";
+import { PreviewPanel } from "./PreviewPanel";
 
 // Agrupar a cada quadro seria desperdício: a rotação move a câmera o tempo todo, mas os grupos mudam devagar.
 const REGROUP_INTERVAL_MS = 150;
 // Área de toque do marcador (44 px, mínimo recomendado); o ponto fica no centro dela.
 const HIT_SIZE = 44;
 const CLICK_TOLERANCE_PX = 5;
+// Campo de visão padrão do Cesium (não alterado no globo), aplicado à maior dimensão da tela.
+const FIELD_OF_VIEW = Math.PI / 3;
+// Área coberta pela prévia: painel de 420 px + margem de 24 px no desktop; folha de até 60% da altura no celular.
+const DESKTOP_MIN_WIDTH = 1024;
+const PANEL_COVER_PX = 444;
+const SHEET_COVER_RATIO = 0.6;
+
+function coveredByPreview(): { right: number; bottom: number } {
+  return window.innerWidth >= DESKTOP_MIN_WIDTH
+    ? { right: PANEL_COVER_PX, bottom: 0 }
+    : { right: 0, bottom: window.innerHeight * SHEET_COVER_RATIO };
+}
 
 type View = { groups: MarkerGroup[]; labelled: Set<string>; signature: string };
 /** Para que lado a lista do grupo abre, conforme o espaço até a borda da tela. */
@@ -251,6 +265,16 @@ export function MarkerLayer({ markers }: { markers: GlobeMarker[] }) {
     return globe.onFrame(onFrame);
   }, [globe, markers, selected, facing]);
 
+  // Ao fechar a prévia (botão, Esc ou clique no globo), o foco volta ao marcador que estava selecionado.
+  const previouslySelected = useRef<GlobeMarker | null>(null);
+  useEffect(() => {
+    const previous = previouslySelected.current;
+    previouslySelected.current = selected;
+    if (previous && !selected) {
+      elements.current.get(previous.slug)?.querySelector("button")?.focus({ preventScroll: true });
+    }
+  }, [selected]);
+
   // Com uma entidade selecionada, o globo para de girar: ela não pode sair da tela sozinha.
   useEffect(() => {
     globe?.holdRotation(selected !== null);
@@ -288,7 +312,9 @@ export function MarkerLayer({ markers }: { markers: GlobeMarker[] }) {
     setOpenList(null);
     setSelected(marker);
     setHasExplored(true);
-    globe.flyTo({ longitude: marker.longitude, latitude: marker.latitude, height: selectionHeight(cameraHeight.current) });
+    const height = selectionHeight(cameraHeight.current);
+    const view = { height, width: window.innerWidth, screenHeight: window.innerHeight, fieldOfView: FIELD_OF_VIEW };
+    globe.flyTo({ ...aimBeside(marker, view, coveredByPreview()), height });
   };
 
   const openGroup = (group: MarkerGroup) => {
@@ -367,6 +393,7 @@ export function MarkerLayer({ markers }: { markers: GlobeMarker[] }) {
           </div>
         );
       })}
+      {selected && <PreviewPanel key={selected.slug} marker={selected} onClose={() => setSelected(null)} />}
       {!hasExplored && view.groups.length > 0 && (
         <p className="absolute bottom-8 left-1/2 w-max max-w-[calc(100%-2rem)] -translate-x-1/2 rounded-full border border-cold-white/12 bg-deep-blue/85 px-4.5 py-2.5 text-center text-[13px] text-cold-white/85">
           Toque num marcador para explorar · números agrupam entidades no mesmo lugar

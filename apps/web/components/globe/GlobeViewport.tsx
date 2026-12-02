@@ -18,6 +18,9 @@ type ViewportState =
   | { kind: "unsupported" }
   | { kind: "failed" };
 
+// Variação de altura da câmera a partir da qual o globo já não bate com o poster.
+const POSTER_CAMERA_TOLERANCE = 0.01;
+
 class WebGLUnavailableError extends Error {}
 
 function supportsWebGL(): boolean {
@@ -103,6 +106,20 @@ export function GlobeViewport({ children }: { children?: ReactNode }) {
       handle?.destroy();
     };
   }, [attempt]);
+
+  // O poster mostra a câmera inicial. Se ela se mover antes do globo ficar nítido (seleção de um marcador, zoom,
+  // teclado), o poster sairia de lugar em relação aos marcadores: some no primeiro movimento.
+  useEffect(() => {
+    if (!globe || !isPosterVisible) return;
+    let initialHeight: number | null = null;
+    const stop = globe.onFrame((frame) => {
+      initialHeight ??= frame.cameraHeight;
+      if (Math.abs(frame.cameraHeight - initialHeight) > initialHeight * POSTER_CAMERA_TOLERANCE) {
+        setIsPosterVisible(false);
+      }
+    });
+    return stop;
+  }, [globe, isPosterVisible]);
 
   const notice = state.kind === "ready" ? degradedNotice(state.status) : null;
 
