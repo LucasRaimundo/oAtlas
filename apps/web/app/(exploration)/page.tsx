@@ -1,5 +1,7 @@
+import { Suspense } from "react";
 import { preconnect } from "react-dom";
 
+import { GlobeMarkers } from "@/components/globe/GlobeMarkers";
 import { GlobeViewport } from "@/components/globe/GlobeViewport";
 
 const GLOBE_ORIGINS = ["https://api.cesium.com", "https://dev.virtualearth.net"];
@@ -9,7 +11,11 @@ export default function ExplorationPage() {
 
   return (
     <main className="h-full">
-      <GlobeViewport />
+      <GlobeViewport>
+        <Suspense fallback={null}>
+          <GlobeMarkers />
+        </Suspense>
+      </GlobeViewport>
     </main>
   );
 }

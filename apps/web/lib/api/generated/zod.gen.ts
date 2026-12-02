@@ -63,6 +63,30 @@ export const zLicense = z.object({
 });
 
 /**
+ * MarkerTier
+ *
+ * Destaque da entidade no globo, decidido pelo revisor.
+ */
+export const zMarkerTier = z.enum([
+    'principal',
+    'secundario',
+    'especial'
+]);
+
+/**
+ * MapMarker
+ */
+export const zMapMarker = z.object({
+    slug: z.string(),
+    name: z.string(),
+    entity_type: zEntityType,
+    marker_tier: zMarkerTier,
+    coordinates: z.tuple([z.number(), z.number()]),
+    start_year: z.int().nullable(),
+    end_year: z.int().nullable()
+});
+
+/**
  * PointLocation
  */
 export const zPointLocation = z.object({
@@ -270,6 +294,13 @@ export const zGetEntityV1EntitiesSlugGetPath = z.object({
  * Successful Response
  */
 export const zGetEntityV1EntitiesSlugGetResponse = zEntityDetail;
+
+/**
+ * Response Get Map Markers V1 Map Markers Get
+ *
+ * Successful Response
+ */
+export const zGetMapMarkersV1MapMarkersGetResponse = z.array(zMapMarker);
 
 export const zGetRenditionV1MediaMediaIdWidthWebpGetPath = z.object({
     media_id: z.uuid(),

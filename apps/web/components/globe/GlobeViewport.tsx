@@ -1,8 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import type { GlobeHandle, GlobeStatus } from "@/domain/geography/globe";
+
+import { GlobeContext } from "./GlobeContext";
 
 declare global {
   interface Window {
@@ -49,11 +51,13 @@ function degradedNotice(status: GlobeStatus): string | null {
   return null;
 }
 
-export function GlobeViewport() {
+/** O globo e, por cima dele, as camadas que dependem dele (`children`), como os marcadores. */
+export function GlobeViewport({ children }: { children?: ReactNode }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [state, setState] = useState<ViewportState>({ kind: "loading" });
   const [attempt, setAttempt] = useState(0);
   const [isPosterVisible, setIsPosterVisible] = useState(true);
+  const [globe, setGlobe] = useState<GlobeHandle | null>(null);
 
 
   useEffect(() => {
@@ -76,8 +80,12 @@ export function GlobeViewport() {
       },
     )
       .then((created) => {
-        if (isCancelled) created.destroy();
-        else handle = created;
+        if (isCancelled) {
+          created.destroy();
+          return;
+        }
+        handle = created;
+        setGlobe(created);
       })
       .catch((error: unknown) => {
         if (isCancelled) return;
@@ -91,6 +99,7 @@ export function GlobeViewport() {
 
     return () => {
       isCancelled = true;
+      setGlobe(null);
       handle?.destroy();
     };
   }, [attempt]);
@@ -116,6 +125,8 @@ export function GlobeViewport() {
           isPosterVisible || state.kind === "unsupported" || state.kind === "failed" ? "opacity-100" : "opacity-0"
         }`}
       />
+
+      <GlobeContext value={state.kind === "ready" ? globe : null}>{children}</GlobeContext>
 
       {notice && (
         <p className="absolute top-4 left-4 rounded border border-gold/30 bg-deep-blue/70 px-3 py-1.5 text-xs text-cold-white/80 backdrop-blur">

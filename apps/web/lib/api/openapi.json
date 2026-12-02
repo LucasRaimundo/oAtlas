@@ -90,6 +90,42 @@
         }
       }
     },
+    "/v1/map/markers": {
+      "get": {
+        "tags": [
+          "map"
+        ],
+        "summary": "Marcadores do globo",
+        "description": "Entidades publicadas com localização, ordenadas por nível (principal, especial, secundário) e nome.",
+        "operationId": "get_map_markers_v1_map_markers_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/MapMarker"
+                  },
+                  "type": "array",
+                  "title": "Response Get Map Markers V1 Map Markers Get"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/media/{media_id}/{width}.webp": {
       "get": {
         "tags": [
@@ -609,6 +645,85 @@
           "items"
         ],
         "title": "ListItem"
+      },
+      "MapMarker": {
+        "properties": {
+          "slug": {
+            "type": "string",
+            "title": "Slug"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "entity_type": {
+            "$ref": "#/components/schemas/EntityType"
+          },
+          "marker_tier": {
+            "$ref": "#/components/schemas/MarkerTier",
+            "description": "`principal`: sempre visível; `secundario`: aparece ao aproximar; `especial`: sempre visível, com marca própria."
+          },
+          "coordinates": {
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "type": "array",
+            "maxItems": 2,
+            "minItems": 2,
+            "title": "Coordinates",
+            "description": "[longitude, latitude] em WGS 84 (EPSG:4326)."
+          },
+          "start_year": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Year",
+            "description": "Ano astronômico (1 a.C. = 0)."
+          },
+          "end_year": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End Year",
+            "description": "Ano astronômico (1 a.C. = 0)."
+          }
+        },
+        "type": "object",
+        "required": [
+          "slug",
+          "name",
+          "entity_type",
+          "marker_tier",
+          "coordinates",
+          "start_year",
+          "end_year"
+        ],
+        "title": "MapMarker"
+      },
+      "MarkerTier": {
+        "type": "string",
+        "enum": [
+          "principal",
+          "secundario",
+          "especial"
+        ],
+        "title": "MarkerTier",
+        "description": "Destaque da entidade no globo, decidido pelo revisor."
       },
       "ParagraphBlock": {
         "properties": {
