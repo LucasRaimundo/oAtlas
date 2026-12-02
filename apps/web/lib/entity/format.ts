@@ -45,21 +45,11 @@ export function entityDates(entity: Pick<Entity, "entity_type" | "start_year" | 
   return formatPeriod(start, end);
 }
 
-export type RelationGroup = { label: string; relations: Relation[] };
-
-/** Agrupa pelo rótulo ("é autor de", "nasceu em"…), mantendo a ordem em que a API entrega. */
-export function groupRelations(relations: Relation[]): RelationGroup[] {
-  const groups = new Map<string, Relation[]>();
-  for (const relation of relations) {
-    const label = relation.label ?? relation.relation_type;
-    groups.set(label, [...(groups.get(label) ?? []), relation]);
-  }
-  return [...groups].map(([label, items]) => ({ label, relations: items }));
-}
-
 /** Editora, ano e localizador numa linha só, sem separadores sobrando quando faltam campos. */
 export function sourceDetails(source: Source): string | null {
-  const publication = [source.publisher_or_journal, source.publication_year?.toString()].filter(Boolean).join(", ");
+  // O ano de publicação também é astronômico: obras antigas aparecem em a.C.
+  const year = source.publication_year === null ? null : formatYear(source.publication_year);
+  const publication = [source.publisher_or_journal, year].filter(Boolean).join(", ");
   const parts = [publication, source.locator].filter(Boolean);
   return parts.length > 0 ? parts.join(" · ") : null;
 }

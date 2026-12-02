@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
+import { EntityBody } from "@/components/entity/EntityBody";
 import { EntityHeader } from "@/components/entity/EntityHeader";
 import { EntityRelations } from "@/components/entity/EntityRelations";
-import { EntitySections } from "@/components/entity/EntitySections";
 import { EntitySkeleton } from "@/components/entity/EntitySkeleton";
 import { EntitySources } from "@/components/entity/EntitySources";
 import { getEntityCached } from "@/lib/api/cached-entities";
@@ -47,9 +47,9 @@ async function EntityArticle({ params }: Pick<PageProps<"/entidade/[slug]">, "pa
 
   const { entity } = lookup;
   return (
-    <article className="mt-10">
+    <article>
       <EntityHeader entity={entity} />
-      <EntitySections sections={entity.sections} />
+      <EntityBody entity={entity} />
       <EntityRelations relations={entity.relations} />
       <EntitySources sources={entity.sources} />
     </article>

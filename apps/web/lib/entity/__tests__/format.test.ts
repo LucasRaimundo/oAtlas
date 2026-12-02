@@ -1,18 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { entityDates, formatPeriod, formatYear, groupRelations, sourceDetails, splitParagraphs, type Relation, type Source } from "../format";
-
-function relation(slug: string, label: string | null, relation_type = "related_to"): Relation {
-  return {
-    direction: "outgoing",
-    relation_type,
-    label,
-    description: null,
-    start_year: null,
-    end_year: null,
-    entity: { slug, name: slug, entity_type: "work", summary: null },
-  };
-}
+import { entityDates, formatPeriod, formatYear, sourceDetails, splitParagraphs, type Source } from "../format";
 
 function source(overrides: Partial<Source> = {}): Source {
   return {
@@ -29,25 +17,6 @@ function source(overrides: Partial<Source> = {}): Source {
     ...overrides,
   };
 }
-
-describe("groupRelations", () => {
-  it("groups by label keeping the order the API delivered", () => {
-    const groups = groupRelations([
-      relation("eneida", "é autor de"),
-      relation("mantua", "nasceu em"),
-      relation("georgicas", "é autor de"),
-    ]);
-
-    expect(groups.map((g) => [g.label, g.relations.map((r) => r.entity.slug)])).toEqual([
-      ["é autor de", ["eneida", "georgicas"]],
-      ["nasceu em", ["mantua"]],
-    ]);
-  });
-
-  it("falls back to the relation type when there is no label", () => {
-    expect(groupRelations([relation("augusto", null, "patron_of")])[0].label).toBe("patron_of");
-  });
-});
 
 describe("formatYear", () => {
   it.each([
@@ -100,6 +69,10 @@ describe("sourceDetails", () => {
     expect(sourceDetails(source({ locator: "p. 12" }))).toBe("p. 12");
     expect(sourceDetails(source({ publication_year: 1999 }))).toBe("1999");
     expect(sourceDetails(source())).toBeNull();
+  });
+
+  it("shows an ancient publication year before Christ", () => {
+    expect(sourceDetails(source({ publication_year: -18 }))).toBe("19 a.C.");
   });
 });
 

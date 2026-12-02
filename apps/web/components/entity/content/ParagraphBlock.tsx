@@ -6,7 +6,7 @@ type Paragraph = Extract<ContentBlock, { type: "paragraph" }>;
 
 export function ParagraphBlock({ block }: { block: Paragraph }) {
   return (
-    <p className="my-4 leading-relaxed">
+    <p className="my-5 text-lg leading-[1.75]">
       <TextRuns runs={block.text} />
     </p>
   );

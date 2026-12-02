@@ -17,6 +17,8 @@ const cormorant = Cormorant_Garamond({
   variable: "--font-cormorant",
   subsets: ["latin"],
   weight: ["500", "600", "700"],
+  // Itálico no nome original sob o título e nas citações em destaque.
+  style: ["normal", "italic"],
 });
 
 export const metadata: Metadata = {

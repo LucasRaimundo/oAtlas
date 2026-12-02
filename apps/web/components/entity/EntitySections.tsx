@@ -10,9 +10,10 @@ export function EntitySections({ sections }: { sections: Section[] }) {
       key={section.section_key}
       id={section.section_key}
       aria-labelledby={`${section.section_key}-title`}
-      className="mt-12 scroll-mt-8"
+      // Rola abaixo da barra superior e, nas telas menores, do sumário recolhido.
+      className="mt-14 scroll-mt-32 first:mt-0 xl:scroll-mt-24"
     >
-      <h2 id={`${section.section_key}-title`} className="font-serif text-3xl font-semibold">
+      <h2 id={`${section.section_key}-title`} className="mb-6 font-serif text-4xl leading-tight font-semibold">
         {section.title}
       </h2>
       <SectionContent blocks={section.content} />

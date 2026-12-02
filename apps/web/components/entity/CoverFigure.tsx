@@ -25,7 +25,7 @@ export function CoverFigure({ src, srcSet, sizes, alt, width, height, children }
 
   if (failed) return null;
   return (
-    <figure className="mt-8">
+    <figure className="m-0">
       {/* WebP já otimizado pelo ortelius; next/image o reprocessaria. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
@@ -38,7 +38,8 @@ export function CoverFigure({ src, srcSet, sizes, alt, width, height, children }
         height={height}
         fetchPriority="high"
         onError={() => setFailed(true)}
-        className="mx-auto block h-auto max-h-[32rem] w-auto max-w-full rounded"
+        // Moldura escura e imagem inteira (object-contain): obras de arte não são recortadas.
+        className="block h-auto max-h-[34rem] w-full rounded border border-cold-white/10 bg-space-black object-contain"
       />
       {children}
     </figure>

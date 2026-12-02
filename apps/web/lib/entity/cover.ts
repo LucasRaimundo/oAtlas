@@ -7,8 +7,9 @@ export const MEDIA_PREFIX = "/midia/";
 const API_MEDIA_PREFIX = "/v1/media/";
 
 // Largura máxima pedida no celular: com densidade 3x, uma tela de 390 px pediria a versão de 1600 px, que
-// passa de 200 KB em capas detalhadas (spec da capa, §5). 320 px × 3 = 960 px.
-export const COVER_SIZES = "(max-width: 720px) 320px, 680px";
+// passa de 200 KB em capas detalhadas (spec da capa, §5). 320 px × 3 = 960 px. No desktop, a capa ocupa a coluna
+// da direita da abertura, de até 600 px.
+export const COVER_SIZES = "(max-width: 1023px) 320px, 600px";
 
 /** Caminho público de um tamanho; null se a API devolver algo fora do formato esperado. */
 export function publicMediaPath(apiPath: string): string | null {
