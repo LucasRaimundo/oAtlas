@@ -48,8 +48,10 @@ acadêmico.
 **Pontos de descoberta**
 - Marcadores em três níveis: principais, secundários e especiais.
 - Visibilidade conforme aproximação e relevância.
-- Primeiro clique destaca em dourado e abre um cartão inferior com nome,
-  imagem e descrição curta, sem esconder o globo.
+- Primeiro clique destaca em dourado e abre uma prévia com nome, imagem
+  e descrição curta, sem esconder o globo: painel lateral no desktop,
+  cartão inferior no celular (detalhes em
+  `docs/projects/exploracao-globo/spec.md`).
 - Ação "Explorar" leva à página completa.
 
 **Camada histórica e tempo**

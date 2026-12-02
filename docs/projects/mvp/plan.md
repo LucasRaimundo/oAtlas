@@ -400,7 +400,7 @@ sessão.
 | 2 | Directus sobre o schema + revisor cadastra 5 entidades reais pelo painel | Painel de revisão e formato de blocos |
 | 2b | Ingestão de rascunhos: fatos do Wikidata + texto gerado a partir de fontes indicadas, revisados no painel | Produção híbrida |
 | 3 | Página imersiva com seções, relações e fontes | "Conhecer" e "Relacionar" |
-| 4 | Base cartográfica estática + marcadores + cartão de prévia | "Explorar" |
+| 4 | Base cartográfica estática + marcadores + cartão de prévia (`docs/projects/exploracao-globo/`) | "Explorar" |
 | 5 | Busca com aliases | Jornadas 4 e 5 |
 | 6 | Camada História + linha do tempo compacta + 1 período | Jornada 2 |
 | 7 | Demais períodos + volume de conteúdo da spec | Lançamento |
