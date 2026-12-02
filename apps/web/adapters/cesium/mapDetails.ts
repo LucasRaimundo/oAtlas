@@ -21,11 +21,12 @@ const LABELS_URL = "/geo/labels.json";
 const COLD_WHITE = Color.fromCssColorString("#dce5ef");
 const SPACE_BLACK = Color.fromCssColorString("#05070b");
 const GRID_STEP_DEGREES = 30;
+const FADE_START = 0.8;
 
 type KindStyle = { size: number; weight: number; alpha: number; uppercase: boolean };
 
 const STYLES: Record<PlaceKind, KindStyle> = {
-  continent: { size: 13, weight: 500, alpha: 0.5, uppercase: true },
+  continent: { size: 13, weight: 500, alpha: 0.7, uppercase: true },
   country: { size: 13, weight: 500, alpha: 0.8, uppercase: false },
   city: { size: 12, weight: 400, alpha: 0.75, uppercase: false },
 };
@@ -89,8 +90,8 @@ function addPlaceLabels(widget: CesiumWidget, places: PlaceLabel[]): () => void 
     const position = Cartesian3.fromDegrees(place.longitude, place.latitude);
     const far = place.maxHeight;
     const visibility = new DistanceDisplayCondition(place.minHeight, far);
-    // Esmaece no último terço antes de sumir, em vez de desaparecer de uma vez.
-    const fade = Number.isFinite(far) ? new NearFarScalar(far * 0.66, 1, far, 0) : undefined;
+    // Esmaece no último quinto antes de sumir, em vez de desaparecer de uma vez.
+    const fade = Number.isFinite(far) ? new NearFarScalar(far * FADE_START, 1, far, 0) : undefined;
     const isCity = place.kind === "city";
 
     labels.add({
