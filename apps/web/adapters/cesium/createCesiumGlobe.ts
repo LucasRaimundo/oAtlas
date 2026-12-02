@@ -6,6 +6,7 @@ import type { CreateGlobe, GlobeStatus } from "@/domain/geography/globe";
 
 import { startAutoRotation } from "./autoRotation";
 import { trackLoadMilestones } from "./loadMilestones";
+import { frameSource } from "./frames";
 import { addMapDetails } from "./mapDetails";
 import { recoverFromRenderErrors } from "./renderRecovery";
 import { createFallbackImagery, createImagery, enableTerrainWhenClose, initialTerrainStatus } from "./providers";
@@ -67,6 +68,7 @@ export const createCesiumGlobe: CreateGlobe = async (container, callbacks) => {
   const stopRenderRecovery = recoverFromRenderErrors(widget, callbacks.onFailure);
   const stopTerrainActivation = enableTerrainWhenClose(widget, (terrain) => updateStatus({ terrain }));
 
+  const frames = frameSource(widget);
   let stopAutoRotation = () => {};
   let removeMapDetails = () => {};
   const stopMilestones = trackLoadMilestones(widget, {
@@ -82,8 +84,10 @@ export const createCesiumGlobe: CreateGlobe = async (container, callbacks) => {
   });
 
   return {
+    onFrame: frames.onFrame,
     destroy() {
       isDestroyed = true;
+      frames.stop();
       stopMilestones();
       stopRenderRecovery();
       stopTerrainActivation();
