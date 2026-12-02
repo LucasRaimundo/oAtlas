@@ -1,0 +1,284 @@
+{
+  "id": "id-imperio-romano",
+  "slug": "imperio-romano",
+  "name": "Império Romano",
+  "entity_type": "state",
+  "summary": "Estado romano a partir de 27 a.C.",
+  "description": "Introdução de teste de Império Romano.",
+  "cover": null,
+  "location": {
+    "type": "Point",
+    "coordinates": [
+      12.4964,
+      41.9028
+    ]
+  },
+  "start_year": -26,
+  "end_year": 476,
+  "aliases": [],
+  "sections": [
+    {
+      "section_key": "origem",
+      "title": "Origem",
+      "position": 1,
+      "content": [
+        {
+          "type": "paragraph",
+          "text": [
+            {
+              "text": "Origem: parágrafo 1 de texto de teste, longo o bastante para ocupar a tela e permitir rolagem entre as seções da página. Origem: parágrafo 1 de texto de teste, longo o bastante para ocupar a tela e permitir rolagem entre as seções da página. Origem: parágrafo 1 de texto de teste, longo o bastante para ocupar a tela e permitir rolagem entre as seções da página. ",
+              "bold": false,
+              "italic": false,
+              "href": null
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": [
+            {
+              "text": "Origem: parágrafo 2 de texto de teste, longo o bastante para ocupar a tela e permitir rolagem entre as seções da página. Origem: parágrafo 2 de texto de teste, longo o bastante para ocupar a tela e permitir rolagem entre as seções da página. Origem: parágrafo 2 de texto de teste, longo o bastante para ocupar a tela e permitir rolagem entre as seções da página. ",
+              "bold": false,
+              "italic": false,
+              "href": null
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": [
+            {
+              "text": "Origem: parágrafo 3 de texto de teste, longo o bastante para ocupar a tela e permitir rolagem entre as seções da página. Origem: parágrafo 3 de texto de teste, longo o bastante para ocupar a tela e permitir rolagem entre as seções da página. Origem: parágrafo 3 de texto de teste, longo o bastante para ocupar a tela e permitir rolagem entre as seções da página. ",
+              "bold": false,
+              "italic": false,
+              "href": null
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": [
+            {
+              "text": "Origem: parágrafo 4 de texto de teste, longo o bastante para ocupar a tela e permitir rolagem entre as seções da página. Origem: parágrafo 4 de texto de teste, longo o bastante para ocupar a tela e permitir rolagem entre as seções da página. Origem: parágrafo 4 de texto de teste, longo o bastante para ocupar a tela e permitir rolagem entre as seções da página. ",
+              "bold": false,
+              "italic": false,
+              "href": null
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": [
+            {
+              "text": "Origem: parágrafo 5 de texto de teste, longo o bastante para ocupar a tela e permitir rolagem entre as seções da página. Origem: parágrafo 5 de texto de teste, longo o bastante para ocupar a tela e permitir rolagem entre as seções da página. Origem: parágrafo 5 de texto de teste, longo o bastante para ocupar a tela e permitir rolagem entre as seções da página. ",
+              "bold": false,
+              "italic": false,
+              "href": null
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": [
+            {
+              "text": "Origem: parágrafo 6 de texto de teste, longo o bastante para ocupar a tela e permitir rolagem entre as seções da página. Origem: parágrafo 6 de texto de teste, longo o bastante para ocupar a tela e permitir rolagem entre as seções da página. Origem: parágrafo 6 de texto de teste, longo o bastante para ocupar a tela e permitir rolagem entre as seções da página. ",
+              "bold": false,
+              "italic": false,
+              "href": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section_key": "expansao",
+      "title": "Expansão",
+      "position": 2,
+      "content": [
+        {
+          "type": "paragraph",
+          "text": [
+            {
+              "text": "Expansão: parágrafo 1 de texto de teste, longo o bastante para ocupar a tela e permitir rolagem entre as seções da página. Expansão: parágrafo 1 de texto de teste, longo o bastante para ocupar a tela e permitir rolagem entre as seções da página. Expansão: parágrafo 1 de texto de teste, longo o bastante para ocupar a tela e permitir rolagem entre as seções da página. ",
+              "bold": false,
+              "italic": false,
+              "href": null
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": [
+            {
+              "text": "Expansão: parágrafo 2 de texto de teste, longo o bastante para ocupar a tela e permitir rolagem entre as seções da página. Expansão: parágrafo 2 de texto de teste, longo o bastante para ocupar a tela e permitir rolagem entre as seções da página. Expansão: parágrafo 2 de texto de teste, longo o bastante para ocupar a tela e permitir rolagem entre as seções da página. ",
+              "bold": false,
+              "italic": false,
+              "href": null
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": [
+            {
+              "text": "Expansão: parágrafo 3 de texto de teste, longo o bastante para ocupar a tela e permitir rolagem entre as seções da página. Expansão: parágrafo 3 de texto de teste, longo o bastante para ocupar a tela e permitir rolagem entre as seções da página. Expansão: parágrafo 3 de texto de teste, longo o bastante para ocupar a tela e permitir rolagem entre as seções da página. ",
+              "bold": false,
+              "italic": false,
+              "href": null
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": [
+            {
+              "text": "Expansão: parágrafo 4 de texto de teste, longo o bastante para ocupar a tela e permitir rolagem entre as seções da página. Expansão: parágrafo 4 de texto de teste, longo o bastante para ocupar a tela e permitir rolagem entre as seções da página. Expansão: parágrafo 4 de texto de teste, longo o bastante para ocupar a tela e permitir rolagem entre as seções da página. ",
+              "bold": false,
+              "italic": false,
+              "href": null
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": [
+            {
+              "text": "Expansão: parágrafo 5 de texto de teste, longo o bastante para ocupar a tela e permitir rolagem entre as seções da página. Expansão: parágrafo 5 de texto de teste, longo o bastante para ocupar a tela e permitir rolagem entre as seções da página. Expansão: parágrafo 5 de texto de teste, longo o bastante para ocupar a tela e permitir rolagem entre as seções da página. ",
+              "bold": false,
+              "italic": false,
+              "href": null
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": [
+            {
+              "text": "Expansão: parágrafo 6 de texto de teste, longo o bastante para ocupar a tela e permitir rolagem entre as seções da página. Expansão: parágrafo 6 de texto de teste, longo o bastante para ocupar a tela e permitir rolagem entre as seções da página. Expansão: parágrafo 6 de texto de teste, longo o bastante para ocupar a tela e permitir rolagem entre as seções da página. ",
+              "bold": false,
+              "italic": false,
+              "href": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section_key": "legado",
+      "title": "Legado",
+      "position": 3,
+      "content": [
+        {
+          "type": "paragraph",
+          "text": [
+            {
+              "text": "Legado: parágrafo 1 de texto de teste, longo o bastante para ocupar a tela e permitir rolagem entre as seções da página. Legado: parágrafo 1 de texto de teste, longo o bastante para ocupar a tela e permitir rolagem entre as seções da página. Legado: parágrafo 1 de texto de teste, longo o bastante para ocupar a tela e permitir rolagem entre as seções da página. ",
+              "bold": false,
+              "italic": false,
+              "href": null
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": [
+            {
+              "text": "Legado: parágrafo 2 de texto de teste, longo o bastante para ocupar a tela e permitir rolagem entre as seções da página. Legado: parágrafo 2 de texto de teste, longo o bastante para ocupar a tela e permitir rolagem entre as seções da página. Legado: parágrafo 2 de texto de teste, longo o bastante para ocupar a tela e permitir rolagem entre as seções da página. ",
+              "bold": false,
+              "italic": false,
+              "href": null
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": [
+            {
+              "text": "Legado: parágrafo 3 de texto de teste, longo o bastante para ocupar a tela e permitir rolagem entre as seções da página. Legado: parágrafo 3 de texto de teste, longo o bastante para ocupar a tela e permitir rolagem entre as seções da página. Legado: parágrafo 3 de texto de teste, longo o bastante para ocupar a tela e permitir rolagem entre as seções da página. ",
+              "bold": false,
+              "italic": false,
+              "href": null
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": [
+            {
+              "text": "Legado: parágrafo 4 de texto de teste, longo o bastante para ocupar a tela e permitir rolagem entre as seções da página. Legado: parágrafo 4 de texto de teste, longo o bastante para ocupar a tela e permitir rolagem entre as seções da página. Legado: parágrafo 4 de texto de teste, longo o bastante para ocupar a tela e permitir rolagem entre as seções da página. ",
+              "bold": false,
+              "italic": false,
+              "href": null
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": [
+            {
+              "text": "Legado: parágrafo 5 de texto de teste, longo o bastante para ocupar a tela e permitir rolagem entre as seções da página. Legado: parágrafo 5 de texto de teste, longo o bastante para ocupar a tela e permitir rolagem entre as seções da página. Legado: parágrafo 5 de texto de teste, longo o bastante para ocupar a tela e permitir rolagem entre as seções da página. ",
+              "bold": false,
+              "italic": false,
+              "href": null
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": [
+            {
+              "text": "Legado: parágrafo 6 de texto de teste, longo o bastante para ocupar a tela e permitir rolagem entre as seções da página. Legado: parágrafo 6 de texto de teste, longo o bastante para ocupar a tela e permitir rolagem entre as seções da página. Legado: parágrafo 6 de texto de teste, longo o bastante para ocupar a tela e permitir rolagem entre as seções da página. ",
+              "bold": false,
+              "italic": false,
+              "href": null
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "direction": "outgoing",
+      "relation_type": "teve-como-capital",
+      "label": "teve como capital",
+      "description": null,
+      "start_year": null,
+      "end_year": null,
+      "entity": {
+        "slug": "roma",
+        "name": "Roma",
+        "entity_type": "place",
+        "summary": "Cidade no Lácio."
+      }
+    },
+    {
+      "direction": "incoming",
+      "relation_type": "governado-por",
+      "label": "teve como governante",
+      "description": null,
+      "start_year": null,
+      "end_year": null,
+      "entity": {
+        "slug": "julio-cesar",
+        "name": "Júlio César",
+        "entity_type": "person",
+        "summary": "General e político romano."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "id": "fonte-1",
+      "title": "Fonte de teste",
+      "source_type": "book",
+      "author_or_institution": "Autor de teste",
+      "publication_year": 2000,
+      "publisher_or_journal": null,
+      "identifier": null,
+      "url": null,
+      "contribution_type": "fundamenta",
+      "locator": null
+    }
+  ]
+}

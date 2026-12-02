@@ -8,6 +8,6 @@ export default defineConfig({
   },
   test: {
     include: ["**/__tests__/**/*.test.ts?(x)"],
-    exclude: ["node_modules/**", ".next/**"],
+    exclude: ["node_modules/**", ".next/**", ".next-e2e/**", "e2e/**"],
   },
 });
