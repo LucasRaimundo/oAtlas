@@ -17,7 +17,8 @@
     "test:e2e": "playwright test",
     "api:sync": "node scripts/sync-openapi.mjs && npm run api:generate",
     "api:generate": "openapi-ts",
-    "api:check": "openapi-ts && git diff --exit-code -- lib/api/generated"
+    "api:check": "openapi-ts && git diff --exit-code -- lib/api/generated",
+    "geo:build": "node scripts/build-geo.mjs"
   },
   "dependencies": {
     "cesium": "^1.147.0",
