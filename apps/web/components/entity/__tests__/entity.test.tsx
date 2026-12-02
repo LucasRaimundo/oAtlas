@@ -90,6 +90,7 @@ describe("EntityHeader", () => {
     expect(html).not.toContain("<figure");
     expect(html).not.toContain("lang=");
     expect(html).not.toContain("Escreveu");
+    expect(html).not.toContain("Ver no globo");
   });
 });
 
@@ -164,6 +165,7 @@ describe("opening without cover", () => {
 
     expect(html).toContain('role="img" aria-label="Mapa da região de Virgílio"');
     expect(html).toContain("45,16° N · 10,79° L");
+    expect(html).toContain('href="/?entidade=virgilio"');
   });
 });
 

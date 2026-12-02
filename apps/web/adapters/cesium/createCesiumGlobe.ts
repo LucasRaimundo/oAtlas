@@ -6,6 +6,7 @@ import {
   Color,
   EllipsoidTerrainProvider,
   ImageryLayer,
+  Math as CesiumMath,
   Rectangle,
   SkyBox,
   type TileProviderError,
@@ -31,7 +32,7 @@ const FAILED_TILES_BEFORE_FALLBACK = 5;
 const FLIGHT_SECONDS = 1.5;
 const MIN_BOUNDS_PAD_DEGREES = 0.05;
 
-export const createCesiumGlobe: CreateGlobe = async (container, callbacks) => {
+export const createCesiumGlobe: CreateGlobe = async (container, callbacks, options = {}) => {
   const imagery = await createImagery();
 
   const widget = new CesiumWidget(container, {
@@ -43,7 +44,15 @@ export const createCesiumGlobe: CreateGlobe = async (container, callbacks) => {
 
   const { scene } = widget;
   scene.backgroundColor = Color.fromCssColorString(SPACE_BLACK);
-  scene.camera.setView({ destination: INITIAL_VIEW });
+  const { initialCamera } = options;
+  scene.camera.setView(
+    initialCamera
+      ? {
+          destination: Cartesian3.fromDegrees(initialCamera.longitude, initialCamera.latitude, initialCamera.height),
+          orientation: { heading: initialCamera.heading, pitch: initialCamera.pitch, roll: 0 },
+        }
+      : { destination: INITIAL_VIEW },
+  );
   scene.screenSpaceCameraController.minimumZoomDistance = MIN_ZOOM_DISTANCE_M;
   scene.screenSpaceCameraController.maximumZoomDistance = MAX_ZOOM_DISTANCE_M;
 
@@ -117,6 +126,17 @@ export const createCesiumGlobe: CreateGlobe = async (container, callbacks) => {
     },
     holdRotation(held) {
       isRotationHeld = held;
+    },
+    getCamera() {
+      const { camera } = scene;
+      const { longitude, latitude, height } = camera.positionCartographic;
+      return {
+        longitude: CesiumMath.toDegrees(longitude),
+        latitude: CesiumMath.toDegrees(latitude),
+        height,
+        heading: camera.heading,
+        pitch: camera.pitch,
+      };
     },
     destroy() {
       isDestroyed = true;

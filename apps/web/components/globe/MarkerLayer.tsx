@@ -1,5 +1,6 @@
 "use client";
 
+import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import type { GlobeFrame, ScreenPoint } from "@/domain/geography/globe";
@@ -28,6 +29,7 @@ const REGROUP_INTERVAL_MS = 150;
 // Área de toque do marcador (44 px, mínimo recomendado); o ponto fica no centro dela.
 const HIT_SIZE = 44;
 const CLICK_TOLERANCE_PX = 5;
+const SELECTION_PARAM = "entidade";
 // Campo de visão padrão do Cesium (não alterado no globo), aplicado à maior dimensão da tela.
 const FIELD_OF_VIEW = Math.PI / 3;
 // Área coberta pela prévia: painel de 420 px + margem de 24 px no desktop; folha de até 60% da altura no celular.
@@ -189,7 +191,23 @@ function GroupList({
 export function MarkerLayer({ markers }: { markers: GlobeMarker[] }) {
   const globe = useGlobe();
   const [view, setView] = useState<View>(EMPTY_VIEW);
-  const [selected, setSelected] = useState<GlobeMarker | null>(null);
+  // A seleção mora no endereço (`/?entidade=slug`): o voltar do navegador, um link compartilhado e a volta de
+  // uma página passam pelo mesmo caminho. Slug sem marcador (inexistente ou sem lugar) é ignorado.
+  const selectedSlug = useSearchParams().get(SELECTION_PARAM);
+  const selected = markers.find((marker) => marker.slug === selectedSlug) ?? null;
+  // Se fomos nós que empilhamos a entrada com a seleção, fechar volta no histórico em vez de empilhar outra.
+  const pushedSelection = useRef(false);
+  // Entidade para onde a câmera já voou, para não repetir o voo a cada renderização.
+  const flownTo = useRef<string | null>(null);
+
+  const close = () => {
+    if (pushedSelection.current) {
+      pushedSelection.current = false;
+      window.history.back();
+    } else {
+      window.history.replaceState(null, "", "/");
+    }
+  };
   const [hasExplored, setHasExplored] = useState(false);
   const [openList, setOpenList] = useState<{ key: string; placement: ListPlacement } | null>(null);
   const elements = useRef(new Map<string, HTMLElement>());
@@ -289,12 +307,12 @@ export function MarkerLayer({ markers }: { markers: GlobeMarker[] }) {
     };
     const onPointerUp = (event: PointerEvent) => {
       if (pressedAt && Math.hypot(event.clientX - pressedAt.x, event.clientY - pressedAt.y) < CLICK_TOLERANCE_PX) {
-        setSelected(null);
+        close();
       }
       pressedAt = null;
     };
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setSelected(null);
+      if (event.key === "Escape") close();
     };
     document.addEventListener("pointerdown", onPointerDown);
     document.addEventListener("pointerup", onPointerUp);
@@ -306,15 +324,33 @@ export function MarkerLayer({ markers }: { markers: GlobeMarker[] }) {
     };
   }, [selected]);
 
+  // Voa até a entidade escolhida, venha a escolha de um clique, de um link ou do histórico.
+  useEffect(() => {
+    if (!selected) {
+      flownTo.current = null;
+      pushedSelection.current = false;
+      return;
+    }
+    if (!globe || flownTo.current === selected.slug) return;
+    flownTo.current = selected.slug;
+    const height = selectionHeight(globe.getCamera().height);
+    const view = { height, width: window.innerWidth, screenHeight: window.innerHeight, fieldOfView: FIELD_OF_VIEW };
+    globe.flyTo({ ...aimBeside(selected, view, coveredByPreview()), height });
+  }, [globe, selected]);
+
   if (!globe) return null;
 
   const select = (marker: GlobeMarker) => {
     setOpenList(null);
-    setSelected(marker);
     setHasExplored(true);
-    const height = selectionHeight(cameraHeight.current);
-    const view = { height, width: window.innerWidth, screenHeight: window.innerHeight, fieldOfView: FIELD_OF_VIEW };
-    globe.flyTo({ ...aimBeside(marker, view, coveredByPreview()), height });
+    const url = `/?${SELECTION_PARAM}=${encodeURIComponent(marker.slug)}`;
+    // Trocar de uma entidade para outra substitui a entrada: fechar a prévia sempre volta ao globo sem seleção.
+    if (selected) {
+      window.history.replaceState(null, "", url);
+    } else {
+      window.history.pushState(null, "", url);
+      pushedSelection.current = true;
+    }
   };
 
   const openGroup = (group: MarkerGroup) => {
@@ -393,8 +429,8 @@ export function MarkerLayer({ markers }: { markers: GlobeMarker[] }) {
           </div>
         );
       })}
-      {selected && <PreviewPanel key={selected.slug} marker={selected} onClose={() => setSelected(null)} />}
-      {!hasExplored && view.groups.length > 0 && (
+      {selected && <PreviewPanel key={selected.slug} marker={selected} onClose={close} />}
+      {!hasExplored && !selected && view.groups.length > 0 && (
         <p className="absolute bottom-8 left-1/2 w-max max-w-[calc(100%-2rem)] -translate-x-1/2 rounded-full border border-cold-white/12 bg-deep-blue/85 px-4.5 py-2.5 text-center text-[13px] text-cold-white/85">
           Toque num marcador para explorar · números agrupam entidades no mesmo lugar
         </p>
