@@ -4,9 +4,12 @@ import { useEffect, useRef, useState } from "react";
 
 import type { GlobeFrame } from "@/domain/geography/globe";
 import {
+  boundsOf,
   groupMarkers,
   isFacingCamera,
+  isSameCity,
   isTierVisible,
+  selectionHeight,
   showsLabel,
   type GlobeMarker,
   type MarkerGroup,
@@ -21,25 +24,37 @@ import { useGlobe } from "./GlobeContext";
 const REGROUP_INTERVAL_MS = 150;
 // Área de toque do marcador (44 px, mínimo recomendado); o ponto fica no centro dela.
 const HIT_SIZE = 44;
+const CLICK_TOLERANCE_PX = 5;
 
 type View = { groups: MarkerGroup[]; labelled: Set<string>; signature: string };
+/** Para que lado a lista do grupo abre, conforme o espaço até a borda da tela. */
+type ListPlacement = { right: boolean; below: boolean };
+const LIST_WIDTH = 256;
+const LIST_MAX_HEIGHT = 320;
 
 const EMPTY_VIEW: View = { groups: [], labelled: new Set(), signature: "" };
-
-function viewOf(placed: PlacedMarker[], cameraHeight: number): View {
-  const groups = groupMarkers(placed);
-  const labelled = new Set(
-    groups.filter((g) => g.members.length === 1 && showsLabel(g.members[0].tier, cameraHeight)).map(anchorKey),
-  );
-  // Só renderiza de novo quando a composição muda; a posição vai direto para o DOM a cada quadro.
-  const signature = groups.map((g) => `${g.members.map((m) => m.slug).join("+")}${labelled.has(anchorKey(g)) ? "*" : ""}`).join("|");
-  return { groups, labelled, signature };
-}
 
 const anchorKey = (group: MarkerGroup) => group.members[0].slug;
 
 // O tipo vem da API, já validado pelo contrato; o domínio o guarda como texto para não depender dela.
 const typeLabel = (entityType: string) => entityTypeLabel(entityType as Entity["entity_type"]);
+
+/**
+ * Agrupa os marcadores visíveis. O selecionado fica sempre sozinho e com etiqueta: ele é o assunto da tela.
+ */
+function viewOf(placed: PlacedMarker[], selected: PlacedMarker | null, cameraHeight: number): View {
+  const groups = [...(selected ? [{ x: selected.x, y: selected.y, members: [selected.marker] }] : []), ...groupMarkers(placed)];
+  const labelled = new Set(
+    groups
+      .filter((g) => g.members.length === 1 && (g.members[0] === selected?.marker || showsLabel(g.members[0].tier, cameraHeight)))
+      .map(anchorKey),
+  );
+  // Só renderiza de novo quando a composição muda; a posição vai direto para o DOM a cada quadro.
+  const signature = groups
+    .map((g) => `${g.members.map((m) => m.slug).join("+")}${labelled.has(anchorKey(g)) ? "*" : ""}`)
+    .join("|");
+  return { groups, labelled, signature };
+}
 
 function groupName(group: MarkerGroup): string {
   const names = group.members.map((m) => m.name);
@@ -51,31 +66,37 @@ function shortNames(group: MarkerGroup): string {
   return names.length > 3 ? `${names.slice(0, 3).join(" · ")} +${names.length - 3}` : names.join(" · ");
 }
 
-function SingleMarker({ marker, labelled }: { marker: GlobeMarker; labelled: boolean }) {
+function SingleMarker({ marker, labelled, selected }: { marker: GlobeMarker; labelled: boolean; selected: boolean }) {
   const isMain = marker.tier !== "secundario";
+  const isGold = isMain || selected;
   return (
     <>
-      <span className="flex size-11 flex-none items-center justify-center">
-        {marker.tier === "especial" && <span className="absolute size-7 rounded-full border border-gold/60" />}
+      <span className="relative flex size-11 flex-none items-center justify-center">
+        {selected && (
+          <span className="absolute size-20 rounded-full border border-gold/45">
+            <span className="absolute inset-5 rounded-full bg-gold/20" />
+          </span>
+        )}
+        {marker.tier === "especial" && !selected && <span className="absolute size-7 rounded-full border border-gold/60" />}
         <span
           className={
-            isMain
-              ? "size-3.5 rounded-full bg-gold shadow-[0_0_0_5px_rgb(197_161_91/0.25)]"
-              : "size-3 rounded-full bg-cold-white shadow-[0_0_0_4px_rgb(220_229_239/0.2)]"
+            selected
+              ? "relative size-4 rounded-full bg-gold"
+              : isMain
+                ? "size-3.5 rounded-full bg-gold shadow-[0_0_0_5px_rgb(197_161_91/0.25)]"
+                : "size-3 rounded-full bg-cold-white shadow-[0_0_0_4px_rgb(220_229_239/0.2)]"
           }
         />
       </span>
       {labelled && (
         <span
           className={`rounded-[3px] px-3 py-1.5 text-left whitespace-nowrap ${
-            isMain ? "border border-gold/40 bg-deep-blue/90" : "bg-space-black/70"
+            isGold ? "border border-gold/40 bg-deep-blue/90" : "bg-space-black/70"
           }`}
         >
-          <span className={`block leading-tight ${isMain ? "font-serif text-xl" : "text-[13px]"}`}>{marker.name}</span>
-          {isMain && (
-            <span className="block text-[11px] tracking-[0.15em] text-gold uppercase">
-              {typeLabel(marker.entityType)}
-            </span>
+          <span className={`block leading-tight ${isGold ? "font-serif text-xl" : "text-[13px]"}`}>{marker.name}</span>
+          {isGold && (
+            <span className="block text-[11px] tracking-[0.15em] text-gold uppercase">{typeLabel(marker.entityType)}</span>
           )}
         </span>
       )}
@@ -94,11 +115,67 @@ function GroupMarker({ group }: { group: MarkerGroup }) {
   );
 }
 
+/** Lista de um grupo na mesma cidade: aproximar não separa os membros, então a pessoa escolhe aqui. */
+function GroupList({
+  group,
+  placement,
+  onChoose,
+  onClose,
+}: {
+  group: MarkerGroup;
+  placement: ListPlacement;
+  onChoose: (marker: GlobeMarker) => void;
+  onClose: () => void;
+}) {
+  const firstRef = useRef<HTMLButtonElement>(null);
+  // Sem rolar: o foco num item perto da borda rolaria a camada inteira e descolaria os marcadores do mapa.
+  useEffect(() => firstRef.current?.focus({ preventScroll: true }), []);
+  const titleId = `lista-${anchorKey(group)}`;
+  return (
+    <div
+      role="dialog"
+      aria-labelledby={titleId}
+      onKeyDown={(event) => {
+        if (event.key === "Escape") {
+          event.stopPropagation();
+          onClose();
+        }
+      }}
+      className={`pointer-events-auto absolute w-64 rounded border ${placement.below ? "top-12" : "bottom-12"} ${
+        placement.right ? "left-0" : "right-0"
+      } border-cold-white/15 bg-deep-blue/95 p-2 shadow-[0_16px_48px_rgb(0_0_0/0.5)] backdrop-blur`}
+    >
+      <p id={titleId} className="px-2 pt-1 pb-2 text-xs tracking-[0.2em] text-gold uppercase">
+        {group.members.length} entidades aqui
+      </p>
+      <ul>
+        {group.members.map((marker, index) => (
+          <li key={marker.slug}>
+            <button
+              ref={index === 0 ? firstRef : undefined}
+              type="button"
+              onClick={() => onChoose(marker)}
+              className="flex min-h-11 w-full flex-col justify-center rounded px-2 text-left hover:bg-cold-white/5 focus-visible:outline-2 focus-visible:outline-gold"
+            >
+              <span className="font-serif text-lg leading-tight">{marker.name}</span>
+              <span className="text-[11px] tracking-[0.15em] text-cold-white/60 uppercase">{typeLabel(marker.entityType)}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 /** Marcadores das entidades sobre o globo: botões HTML posicionados a cada quadro (plano da exploração, §1.3). */
 export function MarkerLayer({ markers }: { markers: GlobeMarker[] }) {
   const globe = useGlobe();
   const [view, setView] = useState<View>(EMPTY_VIEW);
+  const [selected, setSelected] = useState<GlobeMarker | null>(null);
+  const [openList, setOpenList] = useState<{ key: string; placement: ListPlacement } | null>(null);
   const elements = useRef(new Map<string, HTMLElement>());
+  const groupButtons = useRef(new Map<string, HTMLButtonElement>());
+  const cameraHeight = useRef(Number.POSITIVE_INFINITY);
 
   useEffect(() => {
     if (!globe) return;
@@ -107,17 +184,22 @@ export function MarkerLayer({ markers }: { markers: GlobeMarker[] }) {
     let anchors: MarkerGroup[] = [];
 
     const onFrame = (frame: GlobeFrame) => {
+      cameraHeight.current = frame.cameraHeight;
       const now = performance.now();
       if (now - lastGroupedAt >= REGROUP_INTERVAL_MS) {
         lastGroupedAt = now;
+        let placedSelected: PlacedMarker | null = null;
         const placed: PlacedMarker[] = [];
         for (const marker of markers) {
-          if (!isTierVisible(marker.tier, frame.cameraHeight)) continue;
+          const isSelected = marker.slug === selected?.slug;
+          if (!isSelected && !isTierVisible(marker.tier, frame.cameraHeight)) continue;
           if (!isFacingCamera(marker.longitude, marker.latitude, frame.camera)) continue;
           const point = frame.project(marker.longitude, marker.latitude);
-          if (point) placed.push({ marker, ...point });
+          if (!point) continue;
+          if (isSelected) placedSelected = { marker, ...point };
+          else placed.push({ marker, ...point });
         }
-        const next = viewOf(placed, frame.cameraHeight);
+        const next = viewOf(placed, placedSelected, frame.cameraHeight);
         anchors = next.groups;
         if (next.signature !== signature) {
           signature = next.signature;
@@ -141,30 +223,119 @@ export function MarkerLayer({ markers }: { markers: GlobeMarker[] }) {
       }
     };
     return globe.onFrame(onFrame);
-  }, [globe, markers]);
+  }, [globe, markers, selected]);
+
+  // Com uma entidade selecionada, o globo para de girar: ela não pode sair da tela sozinha.
+  useEffect(() => {
+    globe?.holdRotation(selected !== null);
+  }, [globe, selected]);
+
+  // Desfaz a seleção com Esc ou com um clique no globo fora dos marcadores. Arrastar para girar não conta.
+  useEffect(() => {
+    if (!selected) return;
+    let pressedAt: { x: number; y: number } | null = null;
+    const onPointerDown = (event: PointerEvent) => {
+      pressedAt = event.target instanceof HTMLCanvasElement ? { x: event.clientX, y: event.clientY } : null;
+    };
+    const onPointerUp = (event: PointerEvent) => {
+      if (pressedAt && Math.hypot(event.clientX - pressedAt.x, event.clientY - pressedAt.y) < CLICK_TOLERANCE_PX) {
+        setSelected(null);
+      }
+      pressedAt = null;
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setSelected(null);
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("pointerup", onPointerUp);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("pointerup", onPointerUp);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [selected]);
 
   if (!globe) return null;
+
+  const select = (marker: GlobeMarker) => {
+    setOpenList(null);
+    setSelected(marker);
+    globe.flyTo({ longitude: marker.longitude, latitude: marker.latitude, height: selectionHeight(cameraHeight.current) });
+  };
+
+  const openGroup = (group: MarkerGroup) => {
+    if (!isSameCity(group.members)) {
+      globe.flyToBounds(boundsOf(group.members));
+      return;
+    }
+    const key = anchorKey(group);
+    const box = elements.current.get(key)?.getBoundingClientRect();
+    const layer = elements.current.get(key)?.offsetParent?.getBoundingClientRect();
+    const placement = {
+      right: !box || !layer || box.left + LIST_WIDTH < layer.right,
+      below: !box || !layer || box.top + HIT_SIZE + LIST_MAX_HEIGHT < layer.bottom,
+    };
+    setOpenList((current) => (current?.key === key ? null : { key, placement }));
+  };
+
+  const closeList = (group: MarkerGroup) => {
+    setOpenList(null);
+    groupButtons.current.get(anchorKey(group))?.focus({ preventScroll: true });
+  };
+
   return (
-    <div className="pointer-events-none absolute inset-0 overflow-hidden">
+    // `clip`, não `hidden`: uma camada com overflow hidden ainda pode ser rolada por código (foco), o que
+    // descolaria os marcadores do mapa.
+    <div className="pointer-events-none absolute inset-0 overflow-clip">
       {view.groups.map((group) => {
         const key = anchorKey(group);
         const isGroup = group.members.length > 1;
         const single = group.members[0];
+        const isSelected = !isGroup && single.slug === selected?.slug;
+        const isDimmed = selected !== null && !isSelected;
         return (
-          <button
+          <div
             key={key}
-            type="button"
             ref={(element) => {
               if (element) elements.current.set(key, element);
               else elements.current.delete(key);
             }}
-            aria-label={isGroup ? groupName(group) : `${single.name}, ${typeLabel(single.entityType).toLowerCase()}`}
             // Escondido até o primeiro quadro posicioná-lo; o transform é escrito direto no DOM.
             style={{ visibility: "hidden" }}
-            className="pointer-events-auto absolute top-0 left-0 flex items-center gap-2.5 text-cold-white will-change-transform focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+            className={`absolute top-0 left-0 will-change-transform ${isSelected ? "z-10" : ""} ${
+              openList?.key === key ? "z-20" : ""
+            }`}
           >
-            {isGroup ? <GroupMarker group={group} /> : <SingleMarker marker={single} labelled={view.labelled.has(key)} />}
-          </button>
+            <button
+              type="button"
+              ref={(element) => {
+                if (element && isGroup) groupButtons.current.set(key, element);
+                else groupButtons.current.delete(key);
+              }}
+              onClick={() => (isGroup ? openGroup(group) : select(single))}
+              aria-label={isGroup ? groupName(group) : `${single.name}, ${typeLabel(single.entityType).toLowerCase()}`}
+              aria-pressed={isGroup ? undefined : isSelected}
+              aria-expanded={isGroup && isSameCity(group.members) ? openList?.key === key : undefined}
+              className={`pointer-events-auto flex items-center gap-2.5 text-cold-white transition-opacity focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold ${
+                isDimmed ? "opacity-50" : ""
+              }`}
+            >
+              {isGroup ? (
+                <GroupMarker group={group} />
+              ) : (
+                <SingleMarker marker={single} labelled={view.labelled.has(key)} selected={isSelected} />
+              )}
+            </button>
+            {openList?.key === key && (
+              <GroupList
+                group={group}
+                placement={openList.placement}
+                onChoose={select}
+                onClose={() => closeList(group)}
+              />
+            )}
+          </div>
         );
       })}
     </div>

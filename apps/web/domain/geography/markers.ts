@@ -23,6 +23,14 @@ export const GROUP_RADIUS_PX = 48;
 // Abaixo disso os membros estão na mesma cidade: aproximar não os separa de forma útil, então o grupo vira lista.
 export const SAME_CITY_KM = 10;
 
+// Ao selecionar, a câmera desce até aqui (ou fica onde está, se já estiver mais perto): o bastante para ver a
+// região em volta e os secundários, sem perder o contexto.
+export const SELECTION_HEIGHT_M = 1_500_000;
+
+export function selectionHeight(cameraHeight: number): number {
+  return Math.min(cameraHeight, SELECTION_HEIGHT_M);
+}
+
 const TIER_PRIORITY: Record<MarkerTier, number> = { principal: 0, especial: 1, secundario: 2 };
 
 export function byPriority(a: GlobeMarker, b: GlobeMarker): number {

@@ -7,6 +7,7 @@ import {
   isFacingCamera,
   isSameCity,
   isTierVisible,
+  selectionHeight,
   showsLabel,
   surfacePoint,
   type GlobeMarker,
@@ -106,5 +107,12 @@ describe("same city", () => {
 describe("boundsOf", () => {
   it("is the rectangle around the members", () => {
     expect(boundsOf([roma, alesia])).toEqual({ west: 4.5003, south: 41.899, east: 12.4766, north: 47.5372 });
+  });
+});
+
+describe("selectionHeight", () => {
+  it("comes down to the region but never pulls a closer camera away", () => {
+    expect(selectionHeight(11_000_000)).toBe(1_500_000);
+    expect(selectionHeight(60_000)).toBe(60_000);
   });
 });

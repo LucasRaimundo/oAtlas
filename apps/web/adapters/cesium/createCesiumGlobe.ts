@@ -1,6 +1,15 @@
 import "cesium/Build/Cesium/Widgets/widgets.css";
 
-import { Cartesian3, CesiumWidget, Color, EllipsoidTerrainProvider, ImageryLayer, SkyBox, type TileProviderError } from "cesium";
+import {
+  Cartesian3,
+  CesiumWidget,
+  Color,
+  EllipsoidTerrainProvider,
+  ImageryLayer,
+  Rectangle,
+  SkyBox,
+  type TileProviderError,
+} from "cesium";
 
 import type { CreateGlobe, GlobeStatus } from "@/domain/geography/globe";
 
@@ -19,6 +28,8 @@ const MAX_ZOOM_DISTANCE_M = 40_000_000;
 const MAX_TILE_RETRIES = 2;
 // Falhas isoladas de tile são normais; várias seguidas indicam cota estourada ou provedor fora.
 const FAILED_TILES_BEFORE_FALLBACK = 5;
+const FLIGHT_SECONDS = 1.5;
+const MIN_BOUNDS_PAD_DEGREES = 0.05;
 
 export const createCesiumGlobe: CreateGlobe = async (container, callbacks) => {
   const imagery = await createImagery();
@@ -69,6 +80,8 @@ export const createCesiumGlobe: CreateGlobe = async (container, callbacks) => {
   const stopTerrainActivation = enableTerrainWhenClose(widget, (terrain) => updateStatus({ terrain }));
 
   const frames = frameSource(widget);
+  let isRotationHeld = false;
+  let isFlying = false;
   let stopAutoRotation = () => {};
   let removeMapDetails = () => {};
   const stopMilestones = trackLoadMilestones(widget, {
@@ -77,14 +90,34 @@ export const createCesiumGlobe: CreateGlobe = async (container, callbacks) => {
       // Estrelas e rotação só depois do globo nítido: não disputam banda com a imagem
       // e a rotação não desalinha o globo do poster durante o fade.
       scene.skyBox = SkyBox.createEarthSkyBox();
-      stopAutoRotation = startAutoRotation(widget);
+      stopAutoRotation = startAutoRotation(widget, () => isRotationHeld || isFlying);
       removeMapDetails = addMapDetails(widget);
       callbacks.onSharp(elapsedMs);
     },
   });
 
+  const fly = (destination: Cartesian3 | Rectangle) => {
+    isFlying = true;
+    const landed = () => {
+      isFlying = false;
+    };
+    scene.camera.flyTo({ destination, duration: FLIGHT_SECONDS, complete: landed, cancel: landed });
+  };
+
   return {
     onFrame: frames.onFrame,
+    flyTo({ longitude, latitude, height }) {
+      fly(Cartesian3.fromDegrees(longitude, latitude, height));
+    },
+    flyToBounds({ west, south, east, north }) {
+      // Folga ao redor, para os marcadores não ficarem colados na borda da tela.
+      const padLongitude = Math.max((east - west) * 0.5, MIN_BOUNDS_PAD_DEGREES);
+      const padLatitude = Math.max((north - south) * 0.5, MIN_BOUNDS_PAD_DEGREES);
+      fly(Rectangle.fromDegrees(west - padLongitude, south - padLatitude, east + padLongitude, north + padLatitude));
+    },
+    holdRotation(held) {
+      isRotationHeld = held;
+    },
     destroy() {
       isDestroyed = true;
       frames.stop();

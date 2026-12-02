@@ -11,7 +11,8 @@ function clamp01(value: number): number {
   return Math.min(1, Math.max(0, value));
 }
 
-export function startAutoRotation(widget: CesiumWidget): () => void {
+/** `isHeld`: enquanto verdadeiro, a rotação fica parada como se a pessoa estivesse interagindo. */
+export function startAutoRotation(widget: CesiumWidget, isHeld: () => boolean = () => false): () => void {
   const { scene, canvas } = widget;
   let isInteracting = false;
   let lastInteractionAt = Number.NEGATIVE_INFINITY;
@@ -35,6 +36,10 @@ export function startAutoRotation(widget: CesiumWidget): () => void {
     const elapsedSeconds = (now - lastFrameAt) / 1000;
     lastFrameAt = now;
     if (isInteracting) return;
+    if (isHeld()) {
+      lastInteractionAt = now;
+      return;
+    }
 
     const idleMs = now - lastInteractionAt;
     const resumeFactor = clamp01((idleMs - RESUME_DELAY_MS) / RESUME_RAMP_MS);

@@ -25,10 +25,18 @@ export interface GlobeFrame {
   project(longitude: number, latitude: number): ScreenPoint | null;
 }
 
+export type GeoBounds = { west: number; south: number; east: number; north: number };
+
 export interface GlobeHandle {
   destroy(): void;
   /** Chama `listener` depois de cada quadro desenhado; devolve a função que para de chamar. */
   onFrame(listener: (frame: GlobeFrame) => void): () => void;
+  /** Voa até ficar sobre o ponto, à altura dada (m). A rotação automática para durante o voo. */
+  flyTo(target: { longitude: number; latitude: number; height: number }): void;
+  /** Voa até enquadrar o retângulo (graus). */
+  flyToBounds(bounds: GeoBounds): void;
+  /** Segura a rotação automática (por exemplo, com uma entidade selecionada); ao soltar, ela volta após uma pausa. */
+  holdRotation(held: boolean): void;
 }
 
 export type CreateGlobe = (container: HTMLElement, callbacks: GlobeCallbacks) => Promise<GlobeHandle>;
