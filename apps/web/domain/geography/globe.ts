@@ -1,3 +1,5 @@
+import type { CameraView } from "./camera";
+
 export type GlobeImagery = "satellite" | "fallback";
 export type GlobeTerrain = "deferred" | "relief" | "unavailable";
 
@@ -37,6 +39,17 @@ export interface GlobeHandle {
   flyToBounds(bounds: GeoBounds): void;
   /** Segura a rotação automática (por exemplo, com uma entidade selecionada); ao soltar, ela volta após uma pausa. */
   holdRotation(held: boolean): void;
+  /** Câmera atual, para guardar e voltar a ela depois. */
+  getCamera(): CameraView;
 }
 
-export type CreateGlobe = (container: HTMLElement, callbacks: GlobeCallbacks) => Promise<GlobeHandle>;
+export interface GlobeOptions {
+  /** Começa nesta câmera em vez da inicial (por exemplo, a guardada ao sair para uma página). */
+  initialCamera?: CameraView;
+}
+
+export type CreateGlobe = (
+  container: HTMLElement,
+  callbacks: GlobeCallbacks,
+  options?: GlobeOptions,
+) => Promise<GlobeHandle>;

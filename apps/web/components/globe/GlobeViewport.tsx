@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 
+import { readSavedCamera, saveCamera, type CameraView } from "@/domain/geography/camera";
 import type { GlobeHandle, GlobeStatus } from "@/domain/geography/globe";
 
 import { GlobeContext } from "./GlobeContext";
@@ -18,6 +19,9 @@ type ViewportState =
   | { kind: "unsupported" }
   | { kind: "failed" };
 
+// Variação de altura da câmera a partir da qual o globo já não bate com o poster.
+const POSTER_CAMERA_TOLERANCE = 0.01;
+
 class WebGLUnavailableError extends Error {}
 
 function supportsWebGL(): boolean {
@@ -25,8 +29,20 @@ function supportsWebGL(): boolean {
   return Boolean(canvas.getContext("webgl2") ?? canvas.getContext("webgl"));
 }
 
+const subscribeToNothing = () => () => {};
+
+/** `window.sessionStorage` lança erro em alguns navegadores com armazenamento bloqueado; aí vale como ausente. */
+function sessionStore(): Storage | undefined {
+  try {
+    return window.sessionStorage;
+  } catch {
+    return undefined;
+  }
+}
+
 async function loadGlobe(
   container: HTMLElement,
+  initialCamera: CameraView | null,
   onStatusChange: (status: GlobeStatus) => void,
   onSharp: () => void,
   onFailure: (error: unknown) => void,
@@ -34,15 +50,19 @@ async function loadGlobe(
   if (!supportsWebGL()) throw new WebGLUnavailableError();
   window.CESIUM_BASE_URL = "/cesium/";
   const { createCesiumGlobe } = await import("@/adapters/cesium/createCesiumGlobe");
-  return createCesiumGlobe(container, {
-    onStatusChange,
-    onInteractive: (elapsedMs) => console.info(`[globe] interativo em ${Math.round(elapsedMs)} ms`),
-    onSharp: (elapsedMs) => {
-      console.info(`[globe] nítido em ${Math.round(elapsedMs)} ms`);
-      onSharp();
+  return createCesiumGlobe(
+    container,
+    {
+      onStatusChange,
+      onInteractive: (elapsedMs) => console.info(`[globe] interativo em ${Math.round(elapsedMs)} ms`),
+      onSharp: (elapsedMs) => {
+        console.info(`[globe] nítido em ${Math.round(elapsedMs)} ms`);
+        onSharp();
+      },
+      onFailure,
     },
-    onFailure,
-  });
+    { initialCamera: initialCamera ?? undefined },
+  );
 }
 
 function degradedNotice(status: GlobeStatus): string | null {
@@ -58,6 +78,13 @@ export function GlobeViewport({ children }: { children?: ReactNode }) {
   const [attempt, setAttempt] = useState(0);
   const [isPosterVisible, setIsPosterVisible] = useState(true);
   const [globe, setGlobe] = useState<GlobeHandle | null>(null);
+  // O poster só bate com a câmera inicial: começando na câmera guardada, ele não aparece. No servidor não há
+  // sessionStorage, então a casca estática sai com o poster e o navegador o tira na hidratação.
+  const startsAtSavedCamera = useSyncExternalStore(
+    subscribeToNothing,
+    () => readSavedCamera(sessionStore()) !== null,
+    () => false,
+  );
 
 
   useEffect(() => {
@@ -66,9 +93,16 @@ export function GlobeViewport({ children }: { children?: ReactNode }) {
 
     let handle: GlobeHandle | null = null;
     let isCancelled = false;
+    // De volta de uma página, o globo começa onde estava.
+    const savedCamera = readSavedCamera(sessionStore());
+    const rememberCamera = () => {
+      if (handle) saveCamera(sessionStore(), handle.getCamera());
+    };
+    window.addEventListener("pagehide", rememberCamera);
 
     loadGlobe(
       container,
+      savedCamera,
       (status) => {
         if (!isCancelled) setState({ kind: "ready", status });
       },
@@ -99,10 +133,26 @@ export function GlobeViewport({ children }: { children?: ReactNode }) {
 
     return () => {
       isCancelled = true;
+      window.removeEventListener("pagehide", rememberCamera);
+      rememberCamera();
       setGlobe(null);
       handle?.destroy();
     };
   }, [attempt]);
+
+  // O poster mostra a câmera inicial. Se ela se mover antes do globo ficar nítido (seleção de um marcador, zoom,
+  // teclado), o poster sairia de lugar em relação aos marcadores: some no primeiro movimento.
+  useEffect(() => {
+    if (!globe || !isPosterVisible) return;
+    let initialHeight: number | null = null;
+    const stop = globe.onFrame((frame) => {
+      initialHeight ??= frame.cameraHeight;
+      if (Math.abs(frame.cameraHeight - initialHeight) > initialHeight * POSTER_CAMERA_TOLERANCE) {
+        setIsPosterVisible(false);
+      }
+    });
+    return stop;
+  }, [globe, isPosterVisible]);
 
   const notice = state.kind === "ready" ? degradedNotice(state.status) : null;
 
@@ -122,7 +172,9 @@ export function GlobeViewport({ children }: { children?: ReactNode }) {
         fetchPriority="high"
         decoding="async"
         className={`pointer-events-none absolute top-1/2 left-1/2 size-[71.09vmax] max-w-none -translate-x-1/2 -translate-y-1/2 transition-opacity duration-700 ${
-          isPosterVisible || state.kind === "unsupported" || state.kind === "failed" ? "opacity-100" : "opacity-0"
+          (isPosterVisible && !startsAtSavedCamera) || state.kind === "unsupported" || state.kind === "failed"
+            ? "opacity-100"
+            : "opacity-0"
         }`}
       />
 

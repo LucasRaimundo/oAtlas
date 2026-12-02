@@ -2,8 +2,10 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
+import { PAGE_TOP_ID } from "@/components/entity/anchors";
 import { EntityBody } from "@/components/entity/EntityBody";
 import { EntityHeader } from "@/components/entity/EntityHeader";
+import { FocusOnArrival } from "@/components/entity/FocusOnArrival";
 import { EntityRelations } from "@/components/entity/EntityRelations";
 import { EntitySkeleton } from "@/components/entity/EntitySkeleton";
 import { EntitySources } from "@/components/entity/EntitySources";
@@ -48,6 +50,7 @@ async function EntityArticle({ params }: Pick<PageProps<"/entidade/[slug]">, "pa
   const { entity } = lookup;
   return (
     <article>
+      <FocusOnArrival key={entity.slug} targetId={PAGE_TOP_ID} />
       <EntityHeader entity={entity} />
       <EntityBody entity={entity} />
       <EntityRelations relations={entity.relations} />

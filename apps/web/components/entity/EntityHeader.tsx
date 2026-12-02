@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import type { Entity } from "@/lib/api/entities";
 import { entityDates, entityTypeLabel } from "@/lib/entity/format";
 import { formatCoordinates, primaryAlias, readingMinutes } from "@/lib/entity/reading";
@@ -47,12 +49,22 @@ export function EntityHeader({ entity }: { entity: Entity }) {
             {entity.summary}
           </p>
         )}
-        <a
-          href={`#${READING_START_ID}`}
-          className="mt-8 inline-flex min-h-11 items-center rounded border border-cold-white/20 px-5 text-sm transition-colors hover:border-gold hover:text-gold"
-        >
-          Começar a leitura · {readingMinutes(entity)} min
-        </a>
+        <div className="mt-8 flex flex-wrap gap-3">
+          {entity.location && (
+            <Link
+              href={`/?entidade=${encodeURIComponent(entity.slug)}`}
+              className="inline-flex min-h-11 items-center rounded border border-gold px-5 text-sm text-gold transition-colors hover:bg-gold/10"
+            >
+              Ver no globo
+            </Link>
+          )}
+          <a
+            href={`#${READING_START_ID}`}
+            className="inline-flex min-h-11 items-center rounded border border-cold-white/20 px-5 text-sm transition-colors hover:border-gold hover:text-gold"
+          >
+            Começar a leitura · {readingMinutes(entity)} min
+          </a>
+        </div>
       </div>
       {entity.cover ? (
         <div className="min-w-0 lg:flex-1">

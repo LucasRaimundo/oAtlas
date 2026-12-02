@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  aimBeside,
   boundsOf,
   distanceKm,
   groupMarkers,
@@ -130,5 +131,29 @@ describe("isUnderSelectedLabel", () => {
     [{ x: 730, y: 500 }, false],
   ])("a neighbour at %j collides with the selected label: %s", (other, expected) => {
     expect(isUnderSelectedLabel(selected, other)).toBe(expected);
+  });
+});
+
+describe("aimBeside", () => {
+  const view = { height: 1_500_000, width: 1440, screenHeight: 900, fieldOfView: Math.PI / 3 };
+
+  it("aims east of the point so it sits in the middle of the area left of the panel", () => {
+    const aim = aimBeside({ longitude: 4.5, latitude: 47.54 }, view, { right: 444, bottom: 0 });
+
+    // 1.500 km de altura e 60° na largura: ~1.203 m por px; 222 px ≈ 267 km ≈ 3,55° de longitude a 47,5° N.
+    expect(aim.longitude).toBeCloseTo(8.05, 1);
+    expect(aim.latitude).toBe(47.54);
+  });
+
+  it("aims south of the point when a sheet covers the bottom on a phone", () => {
+    const phone = { height: 1_500_000, width: 390, screenHeight: 844, fieldOfView: Math.PI / 3 };
+    const aim = aimBeside({ longitude: 12.48, latitude: 41.9 }, phone, { right: 0, bottom: 506 });
+
+    expect(aim.longitude).toBe(12.48);
+    expect(aim.latitude).toBeLessThan(41.9 - 2);
+  });
+
+  it("leaves the aim alone when nothing covers the globe", () => {
+    expect(aimBeside({ longitude: 10, latitude: 45 }, view, { right: 0, bottom: 0 })).toEqual({ longitude: 10, latitude: 45 });
   });
 });
