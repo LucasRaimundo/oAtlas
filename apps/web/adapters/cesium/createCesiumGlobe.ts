@@ -6,6 +6,7 @@ import type { CreateGlobe, GlobeStatus } from "@/domain/geography/globe";
 
 import { startAutoRotation } from "./autoRotation";
 import { trackLoadMilestones } from "./loadMilestones";
+import { addMapDetails } from "./mapDetails";
 import { recoverFromRenderErrors } from "./renderRecovery";
 import { createFallbackImagery, createImagery, enableTerrainWhenClose, initialTerrainStatus } from "./providers";
 
@@ -67,6 +68,7 @@ export const createCesiumGlobe: CreateGlobe = async (container, callbacks) => {
   const stopTerrainActivation = enableTerrainWhenClose(widget, (terrain) => updateStatus({ terrain }));
 
   let stopAutoRotation = () => {};
+  let removeMapDetails = () => {};
   const stopMilestones = trackLoadMilestones(widget, {
     onInteractive: callbacks.onInteractive,
     onSharp: (elapsedMs) => {
@@ -74,6 +76,7 @@ export const createCesiumGlobe: CreateGlobe = async (container, callbacks) => {
       // e a rotação não desalinha o globo do poster durante o fade.
       scene.skyBox = SkyBox.createEarthSkyBox();
       stopAutoRotation = startAutoRotation(widget);
+      removeMapDetails = addMapDetails(widget);
       callbacks.onSharp(elapsedMs);
     },
   });
@@ -85,6 +88,7 @@ export const createCesiumGlobe: CreateGlobe = async (container, callbacks) => {
       stopRenderRecovery();
       stopTerrainActivation();
       stopAutoRotation();
+      removeMapDetails();
       removeImageryErrorListener();
       widget.destroy();
     },
