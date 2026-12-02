@@ -15,6 +15,7 @@ export const READING_START_ID = "leitura";
 export function EntityHeader({ entity }: { entity: Entity }) {
   const dates = entityDates(entity);
   const originalName = primaryAlias(entity.aliases);
+  const hasVisual = entity.cover !== null || entity.location !== null;
   return (
     <header className="mx-auto flex max-w-[1320px] flex-col gap-10 px-4 pt-12 pb-14 sm:px-8 lg:flex-row lg:items-center lg:gap-14 lg:pt-16">
       <div className="min-w-0 flex-1">
@@ -37,7 +38,12 @@ export function EntityHeader({ entity }: { entity: Entity }) {
           </p>
         )}
         {entity.summary && (
-          <p className="mt-7 max-w-[36rem] text-lg leading-relaxed text-cold-white/90 sm:text-[1.1875rem]">
+          // Sem capa e sem mapa, a abertura é uma coluna só: o resumo pode ocupar mais da linha.
+          <p
+            className={`mt-7 text-lg leading-relaxed text-cold-white/90 sm:text-[1.1875rem] ${
+              hasVisual ? "max-w-[36rem]" : "max-w-[46rem]"
+            }`}
+          >
             {entity.summary}
           </p>
         )}
