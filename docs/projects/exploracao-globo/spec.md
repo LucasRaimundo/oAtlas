@@ -37,8 +37,8 @@ depois voltar ao globo de onde parou.
 | Especial | Sempre, com marca própria | Destaques curados (uma entidade nova, um tema em evidência) |
 
 - Marcadores que se sobrepõem na tela viram um grupo com contagem e nomes. Clicar no grupo aproxima
-  até separá-los; quando estão no mesmo lugar (Roma, Augusto e Império Romano compartilham o ponto de
-  Roma), o grupo abre a lista para escolher.
+  até separá-los; quando estão na mesma cidade (Roma, Augusto, Júlio César e Império Romano ficam a
+  poucos km uns dos outros), o grupo abre a lista para escolher.
 - O marcador escolhido fica dourado e os demais esmaecem.
 - Marcadores são navegáveis por teclado e lidos por leitor de tela.
 
@@ -93,4 +93,4 @@ depois voltar ao globo de onde parou.
 - **Desempenho:** marcadores em HTML custam a cada quadro. Com o volume do MVP (50–100) o custo é
   pequeno, mas precisa ser medido; acima de algumas centenas, reavaliar.
 - **Nível editorial esquecido:** tudo nasce secundário. Sem nenhum principal, o globo de longe fica
-  vazio. O aceite exige ao menos os principais da região definidos no painel.
+  vazio. O aceite exige os principais definidos no painel (plano, §6).

@@ -59,7 +59,7 @@ Uma camada de botões HTML acima do canvas do Cesium:
   não a cada quadro. Processa por nível (principal antes) e junta tudo o que cair a menos de 48 px de um
   marcador já posicionado. O grupo mostra a contagem e os primeiros nomes.
   - Clicar no grupo aproxima até a extensão dos membros.
-  - Se os membros estão praticamente no mesmo ponto (menos de ~2 km entre si), aproximar não os separa:
+  - Se os membros estão na mesma cidade (menos de ~10 km entre si), aproximar não os separa de forma útil:
     o grupo abre uma lista para escolher. É o caso de Roma, Augusto e Império Romano.
 - **Acessibilidade:** cada marcador é um `<button>` com nome acessível ("Roma, lugar"), foco visível e
   ordem de tabulação por nível e nome. Os escondidos (atrás da Terra ou fora do nível) saem da ordem de
@@ -194,9 +194,9 @@ ortelius#31 e oAtlas #30 não dependem um do outro e podem andar em paralelo.
 | `sessionStorage` bloqueado | Volta à câmera inicial, sem erro. |
 | Muitos marcadores no mesmo ponto | Grupo com lista; nunca botões sobrepostos. |
 
-## 6. Decisões que preciso de você
+## 6. Decisões editoriais
 
-1. **Primeiros "principais":** sugestão de Roma, Império Romano e Batalha de Alésia, para o globo de
-   longe já mostrar a região. O resto fica secundário até haver mais conteúdo.
-2. **Uso do nível "especial"** no MVP: deixar disponível sem usar agora, ou marcar uma entidade de
-   estreia.
+1. **Primeiros principais:** Roma, Império Romano e Batalha de Alésia, para o globo de longe já mostrar
+   a região. As demais entidades ficam secundárias até haver mais conteúdo. O revisor define no painel
+   depois da migration 0012 (ortelius#31).
+2. **Nível "especial":** disponível no painel e no globo, sem nenhuma entidade marcada no MVP por enquanto.
