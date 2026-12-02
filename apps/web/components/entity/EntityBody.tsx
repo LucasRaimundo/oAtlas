@@ -3,9 +3,7 @@ import type { Entity } from "@/lib/api/entities";
 import { READING_START_ID } from "./EntityHeader";
 import { EntityFacts } from "./EntityFacts";
 import { EntityIntroduction } from "./EntityIntroduction";
-import { EntityRelations } from "./EntityRelations";
 import { EntitySections } from "./EntitySections";
-import { EntitySources } from "./EntitySources";
 import { SectionNav, type NavItem } from "./SectionNav";
 
 // Com uma seção só, o sumário não ajuda a navegar.
@@ -23,7 +21,7 @@ export function EntityBody({ entity }: { entity: Entity }) {
 
   return (
     <div className="border-t border-cold-white/10">
-      <div className="mx-auto grid max-w-[1320px] gap-x-14 px-4 pb-24 sm:px-8 lg:grid-cols-[minmax(0,1fr)_300px] xl:grid-cols-[200px_minmax(0,680px)_320px] xl:justify-between">
+      <div className="mx-auto grid max-w-[1320px] gap-x-14 px-4 pb-16 sm:px-8 lg:grid-cols-[minmax(0,1fr)_300px] xl:grid-cols-[200px_minmax(0,680px)_320px] xl:justify-between">
         {hasNav && (
           <div className="hidden pt-14 xl:col-start-1 xl:row-start-1 xl:block">
             <SectionNav items={navItems} variant="sidebar" />
@@ -43,8 +41,6 @@ export function EntityBody({ entity }: { entity: Entity }) {
             <div className={entity.description ? "mt-14" : undefined}>
               <EntitySections sections={entity.sections} />
             </div>
-            <EntityRelations relations={entity.relations} />
-            <EntitySources sources={entity.sources} />
           </div>
         </div>
       </div>

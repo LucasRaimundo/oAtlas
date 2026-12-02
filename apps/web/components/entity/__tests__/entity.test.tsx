@@ -116,12 +116,22 @@ describe("EntitySections", () => {
 });
 
 describe("EntityRelations", () => {
-  it("links each related entity to its own page under its group label", () => {
-    const html = renderToStaticMarkup(<EntityRelations relations={[relation]} />);
+  it("turns each relation into a card with label, type, period, name and summary", () => {
+    const html = renderToStaticMarkup(
+      <EntityRelations
+        relations={[
+          { ...relation, description: "Deixada inacabada.", entity: { ...relation.entity, summary: "Poema épico." } },
+        ]}
+      />,
+    );
 
-    expect(html).toContain(">é autor de</h3>");
+    expect(html).toContain('id="conexoes"');
+    expect(html).toContain("Continue a viagem");
     expect(html).toContain('href="/entidade/eneida"');
-    expect(html).toContain("Obra · 29–19 a.C.");
+    expect(html.replace(/<!-- -->/g, "")).toContain("é autor de · Obra<span");
+    expect(html).toContain("> · 29–19 a.C.</span>");
+    expect(html).toContain("Deixada inacabada.");
+    expect(html).toContain("Poema épico.");
   });
 
   it("renders nothing when there are no relations", () => {

@@ -4,7 +4,9 @@ import { Suspense } from "react";
 
 import { EntityBody } from "@/components/entity/EntityBody";
 import { EntityHeader } from "@/components/entity/EntityHeader";
+import { EntityRelations } from "@/components/entity/EntityRelations";
 import { EntitySkeleton } from "@/components/entity/EntitySkeleton";
+import { EntitySources } from "@/components/entity/EntitySources";
 import { getEntityCached } from "@/lib/api/cached-entities";
 import { largestRendition, type Cover } from "@/lib/entity/cover";
 
@@ -48,6 +50,8 @@ async function EntityArticle({ params }: Pick<PageProps<"/entidade/[slug]">, "pa
     <article>
       <EntityHeader entity={entity} />
       <EntityBody entity={entity} />
+      <EntityRelations relations={entity.relations} />
+      <EntitySources sources={entity.sources} />
     </article>
   );
 }
