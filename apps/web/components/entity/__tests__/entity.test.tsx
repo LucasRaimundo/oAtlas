@@ -5,6 +5,7 @@ import type { Entity, Section } from "@/lib/api/entities";
 import type { Relation, Source } from "@/lib/entity/format";
 
 import { EntityHeader } from "../EntityHeader";
+import { EntityIntroduction } from "../EntityIntroduction";
 import { EntityRelations } from "../EntityRelations";
 import { EntitySections } from "../EntitySections";
 import { EntitySources } from "../EntitySources";
@@ -58,21 +59,48 @@ const source = (overrides: Partial<Source>): Source => ({
 });
 
 describe("EntityHeader", () => {
-  it("shows only the type when the entity has no dates", () => {
-    const html = renderToStaticMarkup(<EntityHeader entity={{ ...entity, start_year: null, end_year: null }} />);
-
-    expect(html).not.toContain(" · ");
-  });
-
-  it("shows the type, dates, name and summary, and the description as escaped paragraphs", () => {
-    const html = renderToStaticMarkup(<EntityHeader entity={entity} />);
+  it("shows type and dates, name, original name, summary and the reading call", () => {
+    const html = renderToStaticMarkup(
+      <EntityHeader
+        entity={{
+          ...entity,
+          aliases: [
+            { alias: "Virgil", language_code: "en", alias_type: null, start_year: null, end_year: null },
+            { alias: "Publius Vergilius Maro", language_code: "la", alias_type: null, start_year: null, end_year: null },
+          ],
+        }}
+      />,
+    );
 
     expect(html).toContain(">Pessoa<");
-    expect(html).toContain("<span>70–19 a.C.</span>");
+    expect(html).toContain(">70–19 a.C.</span>");
     expect(html).toMatch(/<h1[^>]*>Virgílio<\/h1>/);
+    expect(html).toMatch(/<p lang="la"[^>]*>Publius Vergilius Maro<\/p>/);
     expect(html).toContain("Poeta romano.");
-    expect(html.match(/<p class="mt-4 leading-relaxed">/g)).toHaveLength(2);
+    expect(html).toContain('href="#leitura"');
+    expect(html.replace(/<!-- -->/g, "")).toContain("Começar a leitura · 1 min");
+  });
+
+  it("stays a single column without dates, original name or cover, and leaves the description to the text", () => {
+    const html = renderToStaticMarkup(<EntityHeader entity={{ ...entity, start_year: null, end_year: null }} />);
+
+    expect(html).not.toContain('aria-hidden="true"> · </span>');
+    expect(html).not.toContain("<figure");
+    expect(html).not.toContain("lang=");
+    expect(html).not.toContain("Escreveu");
+  });
+});
+
+describe("EntityIntroduction", () => {
+  it("renders the description as escaped paragraphs", () => {
+    const html = renderToStaticMarkup(<EntityIntroduction description={entity.description} />);
+
+    expect(html.match(/<p>/g)).toHaveLength(2);
     expect(html).toContain("&lt;b&gt;Escreveu");
+  });
+
+  it("renders nothing without a description", () => {
+    expect(renderToStaticMarkup(<EntityIntroduction description={null} />)).toBe("");
   });
 });
 

@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
-import { EntityHeader } from "@/components/entity/EntityHeader";
+import { EntityHeader, READING_START_ID } from "@/components/entity/EntityHeader";
+import { EntityIntroduction } from "@/components/entity/EntityIntroduction";
 import { EntityRelations } from "@/components/entity/EntityRelations";
 import { EntitySections } from "@/components/entity/EntitySections";
 import { EntitySkeleton } from "@/components/entity/EntitySkeleton";
@@ -47,11 +48,16 @@ async function EntityArticle({ params }: Pick<PageProps<"/entidade/[slug]">, "pa
 
   const { entity } = lookup;
   return (
-    <article className="mt-10">
+    <article>
       <EntityHeader entity={entity} />
-      <EntitySections sections={entity.sections} />
-      <EntityRelations relations={entity.relations} />
-      <EntitySources sources={entity.sources} />
+      <div className="border-t border-cold-white/10">
+        <div id={READING_START_ID} className="mx-auto max-w-[680px] scroll-mt-24 px-4 py-14 sm:px-0">
+          <EntityIntroduction description={entity.description} />
+          <EntitySections sections={entity.sections} />
+          <EntityRelations relations={entity.relations} />
+          <EntitySources sources={entity.sources} />
+        </div>
+      </div>
     </article>
   );
 }

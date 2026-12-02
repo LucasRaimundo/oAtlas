@@ -30,7 +30,7 @@ describe("EntityCover", () => {
     expect(html).toContain('width="1920"');
     expect(html).toContain('height="3413"');
     expect(html).toContain(`src="/midia/${ID}/960.webp?v=1"`);
-    expect(html).toContain('sizes="(max-width: 720px) 320px, 680px"');
+    expect(html).toContain('sizes="(max-width: 1023px) 320px, 600px"');
   });
 
   it("credits author, license with its link and the source page", () => {
