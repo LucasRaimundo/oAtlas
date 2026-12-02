@@ -293,10 +293,12 @@ export function MarkerLayer({ markers }: { markers: GlobeMarker[] }) {
     }
   }, [selected]);
 
-  // Com uma entidade selecionada, o globo para de girar: ela não pode sair da tela sozinha.
+  // Com uma entidade selecionada ou a lista de um grupo aberta, o globo para de girar: o que a pessoa está olhando
+  // não pode sair da tela, nem o grupo se refazer com outros membros enquanto ela escolhe.
+  const isHoldingRotation = selected !== null || openList !== null;
   useEffect(() => {
-    globe?.holdRotation(selected !== null);
-  }, [globe, selected]);
+    globe?.holdRotation(isHoldingRotation);
+  }, [globe, isHoldingRotation]);
 
   // Desfaz a seleção com Esc ou com um clique no globo fora dos marcadores. Arrastar para girar não conta.
   useEffect(() => {
