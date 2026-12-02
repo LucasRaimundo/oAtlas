@@ -1,0 +1,124 @@
+{
+  "id": "id-guerras-galicas",
+  "slug": "guerras-galicas",
+  "name": "Guerras Gálicas",
+  "entity_type": "event",
+  "summary": "Campanhas romanas na Gália.",
+  "description": "Introdução de teste de Guerras Gálicas.",
+  "cover": null,
+  "location": {
+    "type": "Point",
+    "coordinates": [
+      4.5,
+      47.5
+    ]
+  },
+  "start_year": -57,
+  "end_year": -50,
+  "aliases": [],
+  "sections": [
+    {
+      "section_key": "campanhas",
+      "title": "Campanhas",
+      "position": 1,
+      "content": [
+        {
+          "type": "paragraph",
+          "text": [
+            {
+              "text": "Campanhas: parágrafo 1 de texto de teste, longo o bastante para ocupar a tela e permitir rolagem entre as seções da página. Campanhas: parágrafo 1 de texto de teste, longo o bastante para ocupar a tela e permitir rolagem entre as seções da página. Campanhas: parágrafo 1 de texto de teste, longo o bastante para ocupar a tela e permitir rolagem entre as seções da página. ",
+              "bold": false,
+              "italic": false,
+              "href": null
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": [
+            {
+              "text": "Campanhas: parágrafo 2 de texto de teste, longo o bastante para ocupar a tela e permitir rolagem entre as seções da página. Campanhas: parágrafo 2 de texto de teste, longo o bastante para ocupar a tela e permitir rolagem entre as seções da página. Campanhas: parágrafo 2 de texto de teste, longo o bastante para ocupar a tela e permitir rolagem entre as seções da página. ",
+              "bold": false,
+              "italic": false,
+              "href": null
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": [
+            {
+              "text": "Campanhas: parágrafo 3 de texto de teste, longo o bastante para ocupar a tela e permitir rolagem entre as seções da página. Campanhas: parágrafo 3 de texto de teste, longo o bastante para ocupar a tela e permitir rolagem entre as seções da página. Campanhas: parágrafo 3 de texto de teste, longo o bastante para ocupar a tela e permitir rolagem entre as seções da página. ",
+              "bold": false,
+              "italic": false,
+              "href": null
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": [
+            {
+              "text": "Campanhas: parágrafo 4 de texto de teste, longo o bastante para ocupar a tela e permitir rolagem entre as seções da página. Campanhas: parágrafo 4 de texto de teste, longo o bastante para ocupar a tela e permitir rolagem entre as seções da página. Campanhas: parágrafo 4 de texto de teste, longo o bastante para ocupar a tela e permitir rolagem entre as seções da página. ",
+              "bold": false,
+              "italic": false,
+              "href": null
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": [
+            {
+              "text": "Campanhas: parágrafo 5 de texto de teste, longo o bastante para ocupar a tela e permitir rolagem entre as seções da página. Campanhas: parágrafo 5 de texto de teste, longo o bastante para ocupar a tela e permitir rolagem entre as seções da página. Campanhas: parágrafo 5 de texto de teste, longo o bastante para ocupar a tela e permitir rolagem entre as seções da página. ",
+              "bold": false,
+              "italic": false,
+              "href": null
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": [
+            {
+              "text": "Campanhas: parágrafo 6 de texto de teste, longo o bastante para ocupar a tela e permitir rolagem entre as seções da página. Campanhas: parágrafo 6 de texto de teste, longo o bastante para ocupar a tela e permitir rolagem entre as seções da página. Campanhas: parágrafo 6 de texto de teste, longo o bastante para ocupar a tela e permitir rolagem entre as seções da página. ",
+              "bold": false,
+              "italic": false,
+              "href": null
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "direction": "incoming",
+      "relation_type": "comandou",
+      "label": "foi comandada por",
+      "description": null,
+      "start_year": null,
+      "end_year": null,
+      "entity": {
+        "slug": "julio-cesar",
+        "name": "Júlio César",
+        "entity_type": "person",
+        "summary": "General e político romano."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "id": "fonte-1",
+      "title": "Fonte de teste",
+      "source_type": "book",
+      "author_or_institution": "Autor de teste",
+      "publication_year": 2000,
+      "publisher_or_journal": null,
+      "identifier": null,
+      "url": null,
+      "contribution_type": "fundamenta",
+      "locator": null
+    }
+  ]
+}
